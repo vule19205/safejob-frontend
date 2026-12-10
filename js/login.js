@@ -2,6 +2,8 @@
 const loginForm = document.getElementById("loginForm");
 const passwordInput = document.getElementById("password");
 const togglePassword = document.getElementById("togglePassword");
+const loginButton = document.getElementById("loginButton");
+const loginMessage = document.getElementById("loginMessage");
 
 const API_URL = "https://safejob-85eu.onrender.com/api/login";
 
@@ -14,6 +16,11 @@ togglePassword.addEventListener("click", function () {
     this.innerHTML = isPassword
         ? '<i class="bi bi-eye-slash"></i>'
         : '<i class="bi bi-eye"></i>';
+
+    this.setAttribute(
+        "aria-label",
+        isPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"
+    );
 });
 
 // Dang nhap
@@ -22,17 +29,21 @@ loginForm.addEventListener("submit", async function (event) {
 
     const email = document.getElementById("email").value.trim();
     const password = passwordInput.value;
-    const message = document.getElementById("loginMessage");
 
-    message.innerHTML = "";
+    loginMessage.innerHTML = "";
 
     if (!email || !password) {
-        message.innerHTML =
+        loginMessage.innerHTML =
             '<div class="alert alert-warning">Vui lòng nhập đầy đủ thông tin!</div>';
         return;
     }
 
-    message.innerHTML =
+    // Khoa nut trong luc dang xu ly
+    loginButton.disabled = true;
+    loginButton.innerHTML =
+        '<span>Đang đăng nhập...</span><span class="spinner-border spinner-border-sm"></span>';
+
+    loginMessage.innerHTML =
         '<div class="alert alert-info">Đang kiểm tra tài khoản...</div>';
 
     try {
@@ -53,7 +64,7 @@ loginForm.addEventListener("submit", async function (event) {
         const result = await response.json();
 
         if (response.ok && result.success) {
-            message.innerHTML =
+            loginMessage.innerHTML =
                 '<div class="alert alert-success">Đăng nhập thành công! Đang chuyển trang...</div>';
 
             const role = result.user.role;
@@ -69,16 +80,24 @@ loginForm.addEventListener("submit", async function (event) {
             }, 1000);
 
         } else {
-            message.innerHTML =
+            loginMessage.innerHTML =
                 '<div class="alert alert-danger">' +
                 (result.message || "Email hoặc mật khẩu không chính xác!") +
                 '</div>';
+
+            loginButton.disabled = false;
+            loginButton.innerHTML =
+                '<span>Đăng nhập</span><i class="bi bi-arrow-right"></i>';
         }
 
     } catch (error) {
         console.error("Loi dang nhap:", error);
 
-        message.innerHTML =
+        loginMessage.innerHTML =
             '<div class="alert alert-danger">Không thể kết nối máy chủ. Vui lòng thử lại!</div>';
+
+        loginButton.disabled = false;
+        loginButton.innerHTML =
+            '<span>Đăng nhập</span><i class="bi bi-arrow-right"></i>';
     }
 });

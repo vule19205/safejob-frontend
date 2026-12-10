@@ -21,13 +21,18 @@ document.querySelectorAll(".toggle-password").forEach(function(icon) {
     icon.addEventListener("click", function() {
         const input = document.getElementById(this.dataset.target);
 
-        if (input.type === "password") {
-            input.type = "text";
-            this.classList.replace("bi-eye", "bi-eye-slash");
-        } else {
-            input.type = "password";
-            this.classList.replace("bi-eye-slash", "bi-eye");
-        }
+        const isPassword = input.type === "password";
+
+        input.type = isPassword ? "text" : "password";
+
+        this.innerHTML = isPassword
+            ? '<i class="bi bi-eye-slash"></i>'
+            : '<i class="bi bi-eye"></i>';
+
+        this.setAttribute(
+            "aria-label",
+            isPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"
+        );
     });
 });
 
@@ -41,19 +46,22 @@ registerForm.addEventListener("submit", async function(event) {
     const confirmPassword = document.getElementById("confirmPassword").value;
     const role = document.getElementById("role").value;
 
+    messageBox.innerHTML = "";
+
     // Kiem tra du lieu
     if (!fullName || !email || !password || !confirmPassword) {
-        showMessage("Vui long nhap day du thong tin!", "warning");
+        showMessage("Vui lòng nhập đầy đủ thông tin!", "warning");
         return;
     }
 
     if (password !== confirmPassword) {
-        showMessage("Mat khau xac nhan khong khop!", "warning");
+        showMessage("Mật khẩu xác nhận không khớp!", "warning");
         return;
     }
 
     registerButton.disabled = true;
-    registerButton.textContent = "Đang đăng ký...";
+    registerButton.innerHTML =
+        '<span>Đang đăng ký...</span><span class="spinner-border spinner-border-sm"></span>';
 
     try {
         const formData = new URLSearchParams();
@@ -104,6 +112,7 @@ registerForm.addEventListener("submit", async function(event) {
 
     } finally {
         registerButton.disabled = false;
-        registerButton.textContent = "Đăng ký tài khoản";
+        registerButton.innerHTML =
+            '<span>Đăng ký tài khoản</span><i class="bi bi-arrow-right"></i>';
     }
 });

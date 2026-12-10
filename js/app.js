@@ -5,14 +5,29 @@ const LOGOUT_API = "https://safejob-85eu.onrender.com/logout";
 
 let allJobs = [];
 
-// Chuẩn hóa chữ để tìm kiếm dễ hơn
+// Chuẩn hóa chữ để tìm kiếm không phân biệt dấu
 function normalizeText(text) {
     return (text || "")
+        .toString()
         .toLowerCase()
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
         .replace(/đ/g, "d")
         .trim();
+}
+
+// Hiển thị menu khi chưa đăng nhập
+function showGuestMenu() {
+    const authGuest = document.getElementById("authGuest");
+    const authUser = document.getElementById("authUser");
+
+    if (authGuest) {
+        authGuest.classList.remove("d-none");
+    }
+
+    if (authUser) {
+        authUser.classList.add("d-none");
+    }
 }
 
 // Kiểm tra trạng thái đăng nhập
@@ -32,21 +47,17 @@ async function checkLoginSession() {
 
         if (response.ok && result.success && result.loggedIn) {
 
-            // Hiển thị tên người dùng
             if (userName) {
                 userName.textContent =
-                    result.user.fullName || "Người dùng";
+                    (result.user && result.user.fullName) || "Người dùng";
             }
 
-            // Ẩn nút đăng nhập và đăng ký
             if (authGuest) {
                 authGuest.classList.add("d-none");
             }
 
-            // Hiện khu vực tài khoản
             if (authUser) {
                 authUser.classList.remove("d-none");
-                authUser.classList.add("d-flex");
             }
 
         } else {
@@ -59,21 +70,6 @@ async function checkLoginSession() {
     }
 }
 
-// Hiển thị menu khi chưa đăng nhập
-function showGuestMenu() {
-    const authGuest = document.getElementById("authGuest");
-    const authUser = document.getElementById("authUser");
-
-    if (authGuest) {
-        authGuest.classList.remove("d-none");
-    }
-
-    if (authUser) {
-        authUser.classList.remove("d-flex");
-        authUser.classList.add("d-none");
-    }
-}
-
 // Đăng xuất
 async function logout() {
     const logoutBtn = document.getElementById("logoutBtn");
@@ -81,7 +77,8 @@ async function logout() {
     try {
         if (logoutBtn) {
             logoutBtn.disabled = true;
-            logoutBtn.textContent = "Đang đăng xuất...";
+            logoutBtn.innerHTML =
+                '<span class="spinner-border spinner-border-sm me-2"></span>Đang đăng xuất...';
         }
 
         const response = await fetch(LOGOUT_API, {
@@ -94,10 +91,8 @@ async function logout() {
         if (response.ok && result.success) {
             alert("Đăng xuất thành công!");
 
-            // Cập nhật giao diện
             showGuestMenu();
 
-            // Xóa tên người dùng đang hiển thị
             const userName = document.getElementById("userName");
 
             if (userName) {
@@ -115,18 +110,64 @@ async function logout() {
     } finally {
         if (logoutBtn) {
             logoutBtn.disabled = false;
-            logoutBtn.textContent = "Đăng xuất";
+            logoutBtn.innerHTML =
+                '<i class="bi bi-box-arrow-right me-1"></i> Đăng xuất';
         }
+    }
+}
+
+// Hiển thị trạng thái tải việc làm
+function showJobsLoading() {
+    const jobList = document.getElementById("jobList");
+    const jobMessage = document.getElementById("jobMessage");
+
+    if (jobList) {
+        jobList.innerHTML = `
+            <div class="col-12">
+                <div class="loading-box">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <p>Đang tải danh sách việc làm...</p>
+                </div>
+            </div>
+        `;
+    }
+
+    if (jobMessage) {
+        jobMessage.textContent = "";
+    }
+}
+
+// Hiển thị lỗi tải việc làm
+function showJobsError() {
+    const jobList = document.getElementById("jobList");
+    const jobMessage = document.getElementById("jobMessage");
+
+    if (jobList) {
+        jobList.innerHTML = `
+            <div class="col-12">
+                <div class="empty-jobs">
+                    <i class="bi bi-cloud-slash"></i>
+                    <h5>Chưa thể tải danh sách việc làm</h5>
+                    <p>Vui lòng thử tải lại trang sau ít phút.</p>
+                </div>
+            </div>
+        `;
+    }
+
+    if (jobMessage) {
+        jobMessage.textContent = "";
     }
 }
 
 // Lấy dữ liệu việc làm từ Backend
 async function loadJobs() {
-    const jobList = document.getElementById("jobList");
-    const jobMessage = document.getElementById("jobMessage");
+    showJobsLoading();
 
     try {
-        const response = await fetch(API_URL);
+        const response = await fetch(API_URL, {
+            method: "GET",
+            cache: "no-store"
+        });
 
         if (!response.ok) {
             throw new Error("Không thể kết nối Backend");
@@ -134,31 +175,85 @@ async function loadJobs() {
 
         const result = await response.json();
 
-        if (!result.success) {
-            throw new Error("Không lấy được dữ liệu");
+        if (!result.success || !Array.isArray(result.data)) {
+            throw new Error("Dữ liệu việc làm không hợp lệ");
         }
 
-        allJobs = result.data || [];
+        allJobs = result.data;
         displayJobs(allJobs);
 
     } catch (error) {
-        console.error("Lỗi:", error);
-        jobList.innerHTML = "";
-        jobMessage.textContent =
-            "Không thể tải danh sách việc làm. Vui lòng kiểm tra Backend.";
+        console.error("Lỗi tải việc làm:", error);
+        showJobsError();
     }
 }
 
-// Hiển thị việc làm
+// Tạo một phần tử HTML an toàn bằng textContent
+function createTextElement(tagName, className, content) {
+    const element = document.createElement(tagName);
+
+    if (className) {
+        element.className = className;
+    }
+
+    element.textContent = content || "";
+
+    return element;
+}
+
+// Tạo dòng thông tin việc làm
+function createJobMeta(iconClass, text) {
+    const paragraph = document.createElement("p");
+
+    const icon = document.createElement("i");
+    icon.className = iconClass;
+
+    const content = document.createElement("span");
+    content.textContent = text;
+
+    paragraph.append(icon, content);
+
+    return paragraph;
+}
+
+// Hiển thị danh sách việc làm
 function displayJobs(jobs) {
     const jobList = document.getElementById("jobList");
     const jobMessage = document.getElementById("jobMessage");
 
+    if (!jobList || !jobMessage) {
+        return;
+    }
+
     jobList.innerHTML = "";
     jobMessage.textContent = "";
 
-    if (jobs.length === 0) {
-        jobMessage.textContent = "Không tìm thấy việc làm phù hợp.";
+    if (!Array.isArray(jobs) || jobs.length === 0) {
+        const col = document.createElement("div");
+        col.className = "col-12";
+
+        const emptyBox = document.createElement("div");
+        emptyBox.className = "empty-jobs";
+
+        const icon = document.createElement("i");
+        icon.className = "bi bi-search";
+
+        const title = createTextElement(
+            "h5",
+            "",
+            "Không tìm thấy việc làm phù hợp"
+        );
+
+        const description = createTextElement(
+            "p",
+            "",
+            "Bạn hãy thử thay đổi từ khóa hoặc địa điểm tìm kiếm."
+        );
+
+        emptyBox.append(icon, title, description);
+        col.appendChild(emptyBox);
+        jobList.appendChild(col);
+
         return;
     }
 
@@ -169,38 +264,85 @@ function displayJobs(jobs) {
         const card = document.createElement("div");
         card.className = "job-card";
 
-        const title = document.createElement("h5");
-        title.textContent = job.title || "Chưa có tiêu đề";
+        // Phần tiêu đề và công ty
+        const top = document.createElement("div");
+        top.className = "job-card-top";
 
-        const company = document.createElement("p");
-        company.className = "job-company";
-        company.textContent = job.companyname || "Chưa cập nhật công ty";
+        const companyLogo = document.createElement("div");
+        companyLogo.className = "job-company-logo";
 
-        const location = document.createElement("p");
-        location.textContent = "📍 " + (job.location || "Chưa cập nhật");
+        const logoIcon = document.createElement("i");
+        logoIcon.className = "bi bi-building";
 
-        const salary = document.createElement("p");
-        salary.textContent = "💰 " + (job.salary || "Thỏa thuận");
+        companyLogo.appendChild(logoIcon);
 
-        const type = document.createElement("span");
-        type.className = "job-type";
-        type.textContent = job.jobtype || "Chưa cập nhật";
+        const titleGroup = document.createElement("div");
 
-        card.append(title, company, location, salary, type);
+        const title = createTextElement(
+            "h5",
+            "",
+            job.title || "Chưa có tiêu đề"
+        );
+
+        const company = createTextElement(
+            "p",
+            "job-company",
+            job.companyname || "Chưa cập nhật công ty"
+        );
+
+        titleGroup.append(title, company);
+        top.append(companyLogo, titleGroup);
+
+        // Thông tin việc làm
+        const meta = document.createElement("div");
+        meta.className = "job-meta";
+
+        meta.append(
+            createJobMeta(
+                "bi bi-geo-alt",
+                job.location || "Chưa cập nhật địa điểm"
+            ),
+            createJobMeta(
+                "bi bi-cash-stack",
+                job.salary || "Thỏa thuận"
+            )
+        );
+
+        // Loại công việc
+        const bottom = document.createElement("div");
+        bottom.className = "job-card-bottom";
+
+        const type = createTextElement(
+            "span",
+            "job-type",
+            job.jobtype || "Chưa cập nhật"
+        );
+
+        const label = createTextElement(
+            "span",
+            "job-card-label",
+            "Cơ hội nghề nghiệp"
+        );
+
+        bottom.append(type, label);
+
+        card.append(top, meta, bottom);
         col.appendChild(card);
         jobList.appendChild(col);
     });
 }
 
-// Tìm kiếm việc làm gần đúng
+// Tìm kiếm việc làm
 function searchJobs() {
-    const keyword = normalizeText(
-        document.getElementById("keyword").value
-    );
+    const keywordInput = document.getElementById("keyword");
+    const locationInput = document.getElementById("location");
 
-    const location = normalizeText(
-        document.getElementById("location").value
-    );
+    if (!keywordInput || !locationInput) {
+        return;
+    }
+
+    const keyword = normalizeText(keywordInput.value);
+    const location = normalizeText(locationInput.value);
 
     const filteredJobs = allJobs.filter(job => {
         const title = normalizeText(job.title);
@@ -223,10 +365,30 @@ function searchJobs() {
 
     displayJobs(filteredJobs);
 
-    document.getElementById("jobs").scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-    });
+    const jobsSection = document.getElementById("jobs");
+
+    if (jobsSection) {
+        jobsSection.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    }
+}
+
+// Xóa bộ lọc tìm kiếm
+function resetSearch() {
+    const keywordInput = document.getElementById("keyword");
+    const locationInput = document.getElementById("location");
+
+    if (keywordInput) {
+        keywordInput.value = "";
+    }
+
+    if (locationInput) {
+        locationInput.value = "";
+    }
+
+    displayJobs(allJobs);
 }
 
 // Khởi chạy khi trang được tải
@@ -235,7 +397,7 @@ document.addEventListener("DOMContentLoaded", function() {
     // Tải danh sách việc làm
     loadJobs();
 
-    // Kiểm tra tài khoản đăng nhập
+    // Kiểm tra đăng nhập
     checkLoginSession();
 
     // Gắn sự kiện đăng xuất
@@ -245,17 +407,21 @@ document.addEventListener("DOMContentLoaded", function() {
         logoutBtn.addEventListener("click", logout);
     }
 
-    // Nhấn Enter ở ô từ khóa để tìm kiếm
-    document.getElementById("keyword").addEventListener("keydown", function(event) {
-        if (event.key === "Enter") {
-            searchJobs();
-        }
-    });
+    // Xử lý tìm kiếm
+    const searchForm = document.getElementById("searchForm");
 
-    // Nhấn Enter ở ô địa điểm để tìm kiếm
-    document.getElementById("location").addEventListener("keydown", function(event) {
-        if (event.key === "Enter") {
+    if (searchForm) {
+        searchForm.addEventListener("submit", function(event) {
+            event.preventDefault();
             searchJobs();
-        }
-    });
+        });
+    }
+
+    // Xóa bộ lọc
+    const resetButton = document.getElementById("resetSearchBtn");
+
+    if (resetButton) {
+        resetButton.addEventListener("click", resetSearch);
+    }
+
 });

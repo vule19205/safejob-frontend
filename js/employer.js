@@ -11,6 +11,8 @@ const jobTableBody = document.getElementById("jobTableBody");
 function showMessage(elementId, message, type) {
     const element = document.getElementById(elementId);
 
+    if (!element) return;
+
     element.innerHTML = "";
 
     const alert = document.createElement("div");
@@ -18,19 +20,6 @@ function showMessage(elementId, message, type) {
     alert.textContent = message;
 
     element.appendChild(alert);
-}
-
-// Chuyen du lieu thanh chu an toan
-function escapeHTML(value) {
-    return String(value || "").replace(/[&<>"']/g, function (char) {
-        return {
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#039;"
-        }[char];
-    });
 }
 
 // Kiem tra tai khoan Employer
@@ -59,10 +48,14 @@ async function checkEmployer() {
         return true;
 
     } catch (error) {
-        console.error("Loi kiem tra tai khoan:", error);
-        showMessage("jobMessage",
+        console.error("Lỗi kiểm tra tài khoản:", error);
+
+        showMessage(
+            "jobMessage",
             "Không thể kiểm tra phiên đăng nhập. Vui lòng thử lại!",
-            "danger");
+            "danger"
+        );
+
         return false;
     }
 }
@@ -71,7 +64,10 @@ async function checkEmployer() {
 async function loadJobs() {
     jobTableBody.innerHTML = `
         <tr>
-            <td colspan="5" class="text-center">Đang tải dữ liệu...</td>
+            <td colspan="5" class="text-center py-4">
+                <div class="spinner-border spinner-border-sm text-primary"></div>
+                Đang tải dữ liệu...
+            </td>
         </tr>
     `;
 
@@ -94,11 +90,11 @@ async function loadJobs() {
         renderJobs(jobs);
 
     } catch (error) {
-        console.error("Loi tai danh sach:", error);
+        console.error("Lỗi tải danh sách:", error);
 
         jobTableBody.innerHTML = `
             <tr>
-                <td colspan="5" class="text-center text-danger">
+                <td colspan="5" class="text-center text-danger py-4">
                     Không thể tải danh sách tin tuyển dụng.
                 </td>
             </tr>
@@ -125,7 +121,8 @@ function renderJobs(jobs) {
     if (jobs.length === 0) {
         jobTableBody.innerHTML = `
             <tr>
-                <td colspan="5" class="text-center text-muted">
+                <td colspan="5" class="text-center text-muted py-4">
+                    <i class="bi bi-inbox fs-3 d-block mb-2"></i>
                     Bạn chưa đăng tin tuyển dụng nào.
                 </td>
             </tr>
@@ -135,7 +132,7 @@ function renderJobs(jobs) {
 
     jobTableBody.innerHTML = jobs.map(job => {
         let statusClass = "secondary";
-        let statusText = job.status;
+        let statusText = job.status || "Không xác định";
 
         if (job.status === "Pending") {
             statusClass = "warning";
@@ -148,24 +145,39 @@ function renderJobs(jobs) {
             statusText = "Bị từ chối";
         }
 
+        const jobId = Number(job.jobid);
+
         return `
             <tr>
-                <td>${escapeHTML(job.title)}</td>
-                <td>${escapeHTML(job.companyname || job.companyName)}</td>
+                <td>
+                    <div class="fw-semibold">
+                        ${escapeHTML(job.title)}
+                    </div>
+                    <small class="text-muted">
+                        ${escapeHTML(job.jobtype)}
+                    </small>
+                </td>
+
+                <td>${escapeHTML(job.companyname)}</td>
+
                 <td>${escapeHTML(job.location)}</td>
+
                 <td>
                     <span class="badge text-bg-${statusClass}">
                         ${escapeHTML(statusText)}
                     </span>
                 </td>
-                <td>
+
+                <td class="text-nowrap">
                     <button class="btn btn-sm btn-outline-primary me-1"
-                        onclick="editJob(${Number(job.jobid || job.jobId)})">
+                        onclick="editJob(${jobId})"
+                        title="Chỉnh sửa">
                         <i class="bi bi-pencil"></i>
                     </button>
 
                     <button class="btn btn-sm btn-outline-danger"
-                        onclick="deleteJob(${Number(job.jobid || job.jobId)})">
+                        onclick="deleteJob(${jobId})"
+                        title="Xóa tin">
                         <i class="bi bi-trash"></i>
                     </button>
                 </td>
@@ -174,18 +186,27 @@ function renderJobs(jobs) {
     }).join("");
 }
 
-// Dang tin hoac cap nhat tin
-jobForm.addEventListener("submit", async function (event) {
-    event.preventDefault();
+// Chuyen du lieu thanh chu an toan
+function escapeHTML(value) {
+    return String(value || "").replace(/[&<>"']/g, function (char) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        }[char];
+    });
+}
 
-    const jobId = document.getElementById("jobId").value;
-
+// Lay du lieu form
+function getFormData() {
     const formData = new URLSearchParams();
 
     formData.append("title",
         document.getElementById("title").value.trim());
 
-    formData.append("companyName",
+    formData.append("companyname",
         document.getElementById("companyName").value.trim());
 
     formData.append("location",
@@ -194,10 +215,10 @@ jobForm.addEventListener("submit", async function (event) {
     formData.append("salary",
         document.getElementById("salary").value.trim());
 
-    formData.append("jobType",
+    formData.append("jobtype",
         document.getElementById("jobType").value);
 
-    formData.append("contactEmail",
+    formData.append("contactemail",
         document.getElementById("contactEmail").value.trim());
 
     formData.append("description",
@@ -206,6 +227,20 @@ jobForm.addEventListener("submit", async function (event) {
     formData.append("requirements",
         document.getElementById("requirements").value.trim());
 
+    return formData;
+}
+
+// Dang tin hoac cap nhat tin
+jobForm.addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    if (!jobForm.reportValidity()) {
+        return;
+    }
+
+    const jobId = document.getElementById("jobId").value;
+    const formData = getFormData();
+
     if (jobId) {
         formData.append("jobid", jobId);
     }
@@ -213,14 +248,15 @@ jobForm.addEventListener("submit", async function (event) {
     const submitButton = document.getElementById("submitJobBtn");
 
     submitButton.disabled = true;
-    submitButton.textContent = "Đang xử lý...";
+    submitButton.innerHTML =
+        '<span class="spinner-border spinner-border-sm"></span> Đang xử lý...';
 
     try {
         const response = await fetch(JOB_API, {
             method: jobId ? "PUT" : "POST",
             credentials: "include",
             headers: {
-                "Content-Type": "application/x-www-form-urlencoded"
+                "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"
             },
             body: formData.toString()
         });
@@ -230,14 +266,16 @@ jobForm.addEventListener("submit", async function (event) {
         if (response.ok && result.success) {
             showMessage(
                 "formMessage",
-                jobId
-                    ? "Cập nhật tin thành công! Tin đang chờ Admin duyệt."
-                    : "Đăng tin thành công! Tin đang chờ Admin duyệt.",
+                result.message || (
+                    jobId
+                        ? "Cập nhật tin thành công! Tin đang chờ Admin duyệt."
+                        : "Đăng tin thành công! Tin đang chờ Admin duyệt."
+                ),
                 "success"
             );
 
             resetForm();
-            loadJobs();
+            await loadJobs();
 
         } else {
             showMessage(
@@ -248,7 +286,7 @@ jobForm.addEventListener("submit", async function (event) {
         }
 
     } catch (error) {
-        console.error("Loi luu tin:", error);
+        console.error("Lỗi lưu tin:", error);
 
         showMessage(
             "formMessage",
@@ -258,8 +296,14 @@ jobForm.addEventListener("submit", async function (event) {
 
     } finally {
         submitButton.disabled = false;
-        submitButton.innerHTML =
-            '<i class="bi bi-send"></i> Đăng tin tuyển dụng';
+
+        const isEditing = Boolean(
+            document.getElementById("jobId").value
+        );
+
+        submitButton.innerHTML = isEditing
+            ? '<i class="bi bi-save"></i> Lưu thay đổi'
+            : '<i class="bi bi-send"></i> Đăng tin tuyển dụng';
     }
 });
 
@@ -279,38 +323,52 @@ async function editJob(jobId) {
         }
 
         const job = (result.jobs || []).find(item =>
-            Number(item.jobid || item.jobId) === Number(jobId)
+            Number(item.jobid) === Number(jobId)
         );
 
         if (!job) {
-            showMessage("jobMessage", "Không tìm thấy tin tuyển dụng!", "danger");
+            showMessage(
+                "jobMessage",
+                "Không tìm thấy tin tuyển dụng!",
+                "danger"
+            );
             return;
         }
 
-        document.getElementById("jobId").value = job.jobid || job.jobId;
+        document.getElementById("jobId").value = job.jobid;
         document.getElementById("title").value = job.title || "";
-        document.getElementById("companyName").value =
-            job.companyname || job.companyName || "";
+        document.getElementById("companyName").value = job.companyname || "";
         document.getElementById("location").value = job.location || "";
         document.getElementById("salary").value = job.salary || "";
-        document.getElementById("jobType").value = job.jobtype || job.jobType || "";
-        document.getElementById("contactEmail").value = job.contactemail || job.contactEmail || "";
+        document.getElementById("jobType").value = job.jobtype || "";
+        document.getElementById("contactEmail").value = job.contactemail || "";
         document.getElementById("description").value = job.description || "";
         document.getElementById("requirements").value = job.requirements || "";
 
-        document.getElementById("formTitle").textContent = "Chỉnh sửa tin tuyển dụng";
+        document.getElementById("formTitle").textContent =
+            "Chỉnh sửa tin tuyển dụng";
+
         document.getElementById("submitJobBtn").innerHTML =
             '<i class="bi bi-save"></i> Lưu thay đổi';
 
-        document.getElementById("cancelEditBtn").style.display = "inline-block";
+        document.getElementById("cancelEditBtn").style.display =
+            "inline-block";
+
+        document.getElementById("formMessage").innerHTML = "";
 
         document.getElementById("jobFormSection").scrollIntoView({
-            behavior: "smooth"
+            behavior: "smooth",
+            block: "start"
         });
 
     } catch (error) {
         console.error(error);
-        showMessage("jobMessage", "Không thể tải tin tuyển dụng!", "danger");
+
+        showMessage(
+            "jobMessage",
+            "Không thể tải tin tuyển dụng!",
+            "danger"
+        );
     }
 }
 
@@ -320,24 +378,26 @@ async function deleteJob(jobId) {
         return;
     }
 
-    const formData = new URLSearchParams();
-    formData.append("jobid", jobId);
-
     try {
-        const response = await fetch(JOB_API, {
-            method: "DELETE",
-            credentials: "include",
-            headers: {
-                "Content-Type": "application/x-www-form-urlencoded"
-            },
-            body: formData.toString()
-        });
+        const response = await fetch(
+            JOB_API + "?jobid=" + encodeURIComponent(jobId),
+            {
+                method: "DELETE",
+                credentials: "include"
+            }
+        );
 
         const result = await response.json();
 
         if (response.ok && result.success) {
-            showMessage("jobMessage", "Đã xóa tin tuyển dụng!", "success");
-            loadJobs();
+            showMessage(
+                "jobMessage",
+                result.message || "Đã xóa tin tuyển dụng!",
+                "success"
+            );
+
+            await loadJobs();
+
         } else {
             showMessage(
                 "jobMessage",
@@ -347,8 +407,13 @@ async function deleteJob(jobId) {
         }
 
     } catch (error) {
-        console.error(error);
-        showMessage("jobMessage", "Không thể kết nối máy chủ!", "danger");
+        console.error("Lỗi xóa tin:", error);
+
+        showMessage(
+            "jobMessage",
+            "Không thể kết nối máy chủ!",
+            "danger"
+        );
     }
 }
 
@@ -357,6 +422,7 @@ function resetForm() {
     jobForm.reset();
 
     document.getElementById("jobId").value = "";
+
     document.getElementById("formTitle").textContent =
         "Đăng tin tuyển dụng mới";
 
@@ -364,6 +430,8 @@ function resetForm() {
         '<i class="bi bi-send"></i> Đăng tin tuyển dụng';
 
     document.getElementById("cancelEditBtn").style.display = "none";
+
+    document.getElementById("formMessage").innerHTML = "";
 }
 
 // Dang xuat
@@ -373,8 +441,9 @@ async function logout() {
             method: "GET",
             credentials: "include"
         });
+
     } catch (error) {
-        console.error("Loi dang xuat:", error);
+        console.error("Lỗi đăng xuất:", error);
     }
 
     window.location.href = "login.html";

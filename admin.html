@@ -1,10 +1,15 @@
+
 <!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>SafeJob - Admin Dashboard</title>
+    <title>SafeJob - Quản trị hệ thống</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
@@ -14,134 +19,266 @@
 
 <body>
 
-<div class="container-fluid">
-    <div class="row">
+<div class="admin-layout">
 
-        <!-- Sidebar -->
-        <div class="col-md-2 sidebar p-3">
-            <div class="brand mb-4">
-                <i class="bi bi-shield-check"></i> SafeJob
-            </div>
+    <!-- Sidebar -->
+    <aside class="sidebar">
 
-            <p class="text-white-50 small">ADMINISTRATION</p>
+        <a href="index.html" class="brand">
+            <span class="brand-icon">
+                <i class="bi bi-shield-check"></i>
+            </span>
+            <span>SafeJob</span>
+        </a>
+
+        <div class="sidebar-label">QUẢN TRỊ HỆ THỐNG</div>
+
+        <nav class="sidebar-menu">
 
             <a href="#" class="active">
-                <i class="bi bi-speedometer2 me-2"></i> Tổng quan
+                <i class="bi bi-speedometer2"></i>
+                <span>Tổng quan</span>
             </a>
 
             <a href="#jobSection">
-                <i class="bi bi-briefcase me-2"></i> Quản lý tin tuyển dụng
+                <i class="bi bi-briefcase"></i>
+                <span>Quản lý tuyển dụng</span>
             </a>
 
-            <hr>
+        </nav>
+
+        <div class="sidebar-divider"></div>
+
+        <div class="sidebar-label">TIỆN ÍCH</div>
+
+        <nav class="sidebar-menu">
 
             <a href="index.html">
-                <i class="bi bi-house me-2"></i> Trang người dùng
+                <i class="bi bi-house"></i>
+                <span>Trang người dùng</span>
             </a>
 
             <a href="#" id="logoutBtn">
-                <i class="bi bi-box-arrow-right me-2"></i> Đăng xuất
+                <i class="bi bi-box-arrow-left"></i>
+                <span>Đăng xuất</span>
             </a>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="admin-avatar">
+                <i class="bi bi-person-fill"></i>
+            </div>
+
+            <div class="admin-info">
+                <strong>Quản trị viên</strong>
+                <small>SafeJob Administration</small>
+            </div>
         </div>
 
-        <!-- Main content -->
-        <div class="col-md-10 content">
+    </aside>
 
-            <div class="d-flex justify-content-between align-items-center mb-4">
+    <!-- Main content -->
+    <main class="main-content">
+
+        <!-- Topbar -->
+        <header class="topbar">
+
+            <div>
+                <div class="page-label">ADMINISTRATION</div>
+                <h1>Bảng điều khiển</h1>
+                <p>
+                    Xin chào,
+                    <strong id="adminName">Admin</strong>.
+                    Chúc bạn một ngày làm việc hiệu quả!
+                </p>
+            </div>
+
+            <div class="admin-badge">
+                <i class="bi bi-shield-lock-fill"></i>
+                Quản trị viên
+            </div>
+
+        </header>
+
+        <!-- Welcome banner -->
+        <section class="welcome-banner">
+
+            <div class="welcome-content">
+                <span class="welcome-label">SAFEJOB MANAGEMENT</span>
+
+                <h2>Quản lý tuyển dụng an toàn và minh bạch</h2>
+
+                <p>
+                    Theo dõi, kiểm tra và kiểm duyệt các tin tuyển dụng
+                    trước khi hiển thị đến ứng viên.
+                </p>
+
+                <a href="#jobSection" class="welcome-button">
+                    Quản lý tin tuyển dụng
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="welcome-decoration">
+                <i class="bi bi-shield-check"></i>
+            </div>
+
+        </section>
+
+        <!-- Statistics -->
+        <section class="statistics-section">
+
+            <div class="section-heading">
                 <div>
-                    <h3 class="fw-bold">Bảng điều khiển Admin</h3>
-                    <p class="text-secondary mb-0">
-                        Xin chào, <span id="adminName">Admin</span>
+                    <h3>Tổng quan hệ thống</h3>
+                    <p>Theo dõi tình hình tin tuyển dụng</p>
+                </div>
+            </div>
+
+            <div class="row g-4">
+
+                <div class="col-xl-4 col-md-6">
+                    <div class="stat-card">
+
+                        <div class="stat-icon blue">
+                            <i class="bi bi-briefcase"></i>
+                        </div>
+
+                        <div class="stat-content">
+                            <span>Tổng số tin tuyển dụng</span>
+                            <h2 id="totalJobs">0</h2>
+                            <small>Tất cả tin trong hệ thống</small>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="col-xl-4 col-md-6">
+                    <div class="stat-card">
+
+                        <div class="stat-icon orange">
+                            <i class="bi bi-clock-history"></i>
+                        </div>
+
+                        <div class="stat-content">
+                            <span>Tin đang chờ duyệt</span>
+                            <h2 id="pendingJobs">0</h2>
+                            <small>Cần được kiểm tra</small>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="col-xl-4 col-md-6">
+                    <div class="stat-card">
+
+                        <div class="stat-icon green">
+                            <i class="bi bi-check-circle"></i>
+                        </div>
+
+                        <div class="stat-content">
+                            <span>Tin đã duyệt</span>
+                            <h2 id="approvedJobs">0</h2>
+                            <small>Được phép hiển thị</small>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Job management -->
+        <section class="management-card" id="jobSection">
+
+            <div class="management-header">
+
+                <div>
+                    <div class="section-title-icon">
+                        <i class="bi bi-clipboard-check"></i>
+                    </div>
+
+                    <h3>Quản lý tin tuyển dụng</h3>
+
+                    <p>
+                        Kiểm tra và xử lý các tin tuyển dụng từ nhà tuyển dụng.
                     </p>
                 </div>
 
-                <span class="badge bg-primary p-2">
-                    <i class="bi bi-shield-lock"></i> Quản trị viên
-                </span>
-            </div>
-
-            <!-- Statistics -->
-            <div class="row g-3 mb-4">
-
-                <div class="col-md-4">
-                    <div class="card stat-card p-3">
-                        <div class="text-secondary">Tổng số tin tuyển dụng</div>
-                        <h2 id="totalJobs" class="fw-bold mt-2">0</h2>
-                    </div>
-                </div>
-
-                <div class="col-md-4">
-                    <div class="card stat-card p-3">
-                        <div class="text-secondary">Tin đang chờ duyệt</div>
-                        <h2 id="pendingJobs" class="fw-bold text-warning mt-2">0</h2>
-                    </div>
-                </div>
-
-                <div class="col-md-4">
-                    <div class="card stat-card p-3">
-                        <div class="text-secondary">Tin đã duyệt</div>
-                        <h2 id="approvedJobs" class="fw-bold text-success mt-2">0</h2>
-                    </div>
-                </div>
+                <button class="btn-refresh" onclick="loadJobs()">
+                    <i class="bi bi-arrow-clockwise"></i>
+                    Làm mới
+                </button>
 
             </div>
 
-            <!-- Job management -->
-            <div class="card stat-card p-3" id="jobSection">
+            <!-- Filters -->
+            <div class="filter-area">
 
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h5 class="fw-bold mb-0">Quản lý tin tuyển dụng</h5>
+                <div class="search-box">
+                    <i class="bi bi-search"></i>
 
-                    <button class="btn btn-outline-primary btn-sm" onclick="loadJobs()">
-                        <i class="bi bi-arrow-clockwise"></i> Làm mới
-                    </button>
+                    <input
+                        type="text"
+                        id="searchInput"
+                        class="form-control"
+                        placeholder="Tìm theo tên công việc hoặc công ty..."
+                    >
                 </div>
 
-                <div class="row mb-3">
-                    <div class="col-md-4">
-                        <input type="text" id="searchInput"
-                            class="form-control"
-                            placeholder="Tìm kiếm tin tuyển dụng...">
-                    </div>
-
-                    <div class="col-md-3">
-                        <select id="statusFilter" class="form-select">
-                            <option value="">Tất cả trạng thái</option>
-                            <option value="Pending">Chờ duyệt</option>
-                            <option value="Approved">Đã duyệt</option>
-                            <option value="Rejected">Từ chối</option>
-                        </select>
-                    </div>
+                <div class="filter-select">
+                    <select id="statusFilter" class="form-select">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="Pending">Chờ duyệt</option>
+                        <option value="Approved">Đã duyệt</option>
+                        <option value="Rejected">Từ chối</option>
+                    </select>
                 </div>
-
-                <div class="table-responsive">
-                    <table class="table table-hover">
-                        <thead>
-                            <tr>
-                                <th>Mã</th>
-                                <th>Vị trí tuyển dụng</th>
-                                <th>Công ty</th>
-                                <th>Địa điểm</th>
-                                <th>Trạng thái</th>
-                                <th>Thao tác</th>
-                            </tr>
-                        </thead>
-
-                        <tbody id="jobTable">
-                            <tr>
-                                <td colspan="6" class="text-center">
-                                    Đang tải dữ liệu...
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <div id="message" class="mt-2"></div>
 
             </div>
-        </div>
-    </div>
+
+            <!-- Table -->
+            <div class="table-responsive">
+
+                <table class="table job-table align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>MÃ TIN</th>
+                            <th>VỊ TRÍ TUYỂN DỤNG</th>
+                            <th>CÔNG TY</th>
+                            <th>ĐỊA ĐIỂM</th>
+                            <th>TRẠNG THÁI</th>
+                            <th>THAO TÁC</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="jobTable">
+
+                        <tr>
+                            <td colspan="6" class="text-center py-5">
+                                Đang tải dữ liệu...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div id="message" class="message-area"></div>
+
+        </section>
+
+        <footer class="page-footer">
+            © 2026 SafeJob. Hệ thống hỗ trợ quản lý tuyển dụng an toàn.
+        </footer>
+
+    </main>
+
 </div>
 
 <script src="js/admin.js"></script>

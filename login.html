@@ -9,98 +9,150 @@
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="css/login.css">
 </head>
 
 <body>
 
-    <nav class="navbar navbar-light bg-white shadow-sm">
+    <nav class="navbar navbar-light">
         <div class="container">
             <a class="navbar-brand brand-logo" href="index.html">
-                <i class="bi bi-shield-check"></i> SafeJob
+                <span class="brand-icon">
+                    <i class="bi bi-shield-check"></i>
+                </span>
+                SafeJob
             </a>
 
             <a href="index.html" class="back-home">
-                <i class="bi bi-arrow-left"></i> Trang chủ
+                <i class="bi bi-arrow-left"></i>
+                <span>Trang chủ</span>
             </a>
         </div>
     </nav>
 
     <main class="login-section">
         <div class="container">
-            <div class="login-card">
+            <div class="login-layout">
 
-                <div class="login-icon">
-                    <i class="bi bi-person-lock"></i>
-                </div>
+                <div class="login-intro">
+                    <span class="intro-label">
+                        <i class="bi bi-shield-check"></i>
+                        NỀN TẢNG TUYỂN DỤNG AN TOÀN
+                    </span>
 
-                <h2>Chào mừng trở lại!</h2>
+                    <h1>
+                        Bắt đầu hành trình
+                        <span>nghề nghiệp</span>
+                        của bạn.
+                    </h1>
 
-                <p class="login-description">
-                    Đăng nhập để tiếp tục sử dụng SafeJob
-                </p>
+                    <p>
+                        Đăng nhập SafeJob để khám phá cơ hội việc làm,
+                        kết nối với doanh nghiệp và xây dựng tương lai
+                        nghề nghiệp của bạn.
+                    </p>
 
-                <div id="loginMessage"></div>
+                    <div class="intro-benefits">
+                        <div class="benefit-item">
+                            <i class="bi bi-patch-check"></i>
+                            <span>Tin tuyển dụng được kiểm duyệt</span>
+                        </div>
 
-                <form id="loginForm">
+                        <div class="benefit-item">
+                            <i class="bi bi-search"></i>
+                            <span>Tìm kiếm việc làm thuận tiện</span>
+                        </div>
 
-                    <div class="mb-3">
-                        <label for="email" class="form-label">
-                            Địa chỉ email
-                        </label>
-
-                        <div class="input-group">
-                            <span class="input-group-text">
-                                <i class="bi bi-envelope"></i>
-                            </span>
-
-                            <input type="email"
-                                class="form-control"
-                                id="email"
-                                placeholder="Nhập email của bạn"
-                                required>
+                        <div class="benefit-item">
+                            <i class="bi bi-shield-lock"></i>
+                            <span>Hướng đến trải nghiệm minh bạch</span>
                         </div>
                     </div>
 
-                    <div class="mb-3">
-                        <label for="password" class="form-label">
-                            Mật khẩu
-                        </label>
-
-                        <div class="input-group">
-                            <span class="input-group-text">
-                                <i class="bi bi-lock"></i>
-                            </span>
-
-                            <input type="password"
-                                class="form-control"
-                                id="password"
-                                placeholder="Nhập mật khẩu"
-                                required>
-
-                            <button class="btn btn-outline-secondary"
-                                type="button"
-                                id="togglePassword">
-                                <i class="bi bi-eye"></i>
-                            </button>
-                        </div>
+                    <div class="intro-decoration">
+                        <i class="bi bi-shield-check"></i>
                     </div>
-
-                    <button type="submit" class="btn-login w-100">
-                        Đăng nhập
-                    </button>
-
-                </form>
-
-                <div class="register-link">
-                    Chưa có tài khoản?
-                    <a href="register.html">Đăng ký ngay</a>
                 </div>
 
-                <div class="login-footer">
-                    <i class="bi bi-shield-check"></i>
-                    SafeJob - Tuyển dụng an toàn và minh bạch
+                <div class="login-card">
+
+                    <div class="login-icon">
+                        <i class="bi bi-person-lock"></i>
+                    </div>
+
+                    <div class="login-heading">
+                        <h2>Chào mừng trở lại!</h2>
+                        <p>Đăng nhập để tiếp tục sử dụng SafeJob</p>
+                    </div>
+
+                    <div id="loginMessage" aria-live="polite"></div>
+
+                    <form id="loginForm">
+
+                        <div class="mb-4">
+                            <label for="email" class="form-label">
+                                Địa chỉ email
+                            </label>
+
+                            <div class="input-group custom-input">
+                                <span class="input-group-text">
+                                    <i class="bi bi-envelope"></i>
+                                </span>
+
+                                <input type="email"
+                                    class="form-control"
+                                    id="email"
+                                    placeholder="example@email.com"
+                                    autocomplete="email"
+                                    required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="password" class="form-label">
+                                Mật khẩu
+                            </label>
+
+                            <div class="input-group custom-input">
+                                <span class="input-group-text">
+                                    <i class="bi bi-lock"></i>
+                                </span>
+
+                                <input type="password"
+                                    class="form-control"
+                                    id="password"
+                                    placeholder="Nhập mật khẩu của bạn"
+                                    autocomplete="current-password"
+                                    required>
+
+                                <button class="btn password-toggle"
+                                    type="button"
+                                    id="togglePassword"
+                                    aria-label="Hiện mật khẩu">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-login w-100" id="loginButton">
+                            <span>Đăng nhập</span>
+                            <i class="bi bi-arrow-right"></i>
+                        </button>
+
+                    </form>
+
+                    <div class="register-link">
+                        Chưa có tài khoản?
+                        <a href="register.html">Đăng ký ngay</a>
+                    </div>
+
+                    <div class="login-footer">
+                        <i class="bi bi-shield-check"></i>
+                        SafeJob - Tuyển dụng an toàn và minh bạch
+                    </div>
+
                 </div>
 
             </div>
