@@ -1,4 +1,3 @@
-
 "use strict";
 
 /* =========================================
@@ -11,6 +10,7 @@ const JOBS_API = API_BASE + "/api/jobs";
 const SESSION_API = API_BASE + "/api/session";
 const LOGOUT_API = API_BASE + "/logout";
 const RESUMES_API = API_BASE + "/api/resumes";
+const RESUME_UPLOAD_API = RESUMES_API + "/upload";
 const APPLICATIONS_API = API_BASE + "/api/applications";
 
 /* =========================================
@@ -72,6 +72,15 @@ const resumeSelect =
 
 const resumeLinkArea =
     document.getElementById("resumeLinkArea");
+
+const resumeFile =
+    document.getElementById("resumeFile");
+
+const uploadResumeBtn =
+    document.getElementById("uploadResumeBtn");
+
+const uploadResumeMessage =
+    document.getElementById("uploadResumeMessage");
 
 const coverLetter =
     document.getElementById("coverLetter");
@@ -151,6 +160,27 @@ function hideApplyMessage() {
 
     applyMessage.classList.add("d-none");
     applyMessage.textContent = "";
+}
+
+// Hiển thị thông báo tải CV.
+function showUploadMessage(message, type) {
+    if (!uploadResumeMessage) {
+        return;
+    }
+
+    uploadResumeMessage.className =
+        "mt-2 small text-" + type;
+
+    uploadResumeMessage.textContent = message;
+}
+
+function hideUploadMessage() {
+    if (!uploadResumeMessage) {
+        return;
+    }
+
+    uploadResumeMessage.className = "mt-2 small";
+    uploadResumeMessage.textContent = "";
 }
 
 // Định dạng tiền lương.
@@ -251,7 +281,6 @@ async function checkSession() {
         const result = await response.json();
 
         if (result.loggedIn === true && result.user) {
-            // Lấy đúng thông tin tài khoản từ result.user.
             currentUser = result.user;
         } else {
             currentUser = null;
@@ -293,7 +322,6 @@ async function logout() {
     }
 
     try {
-        // LogoutServlet hiện tại hỗ trợ GET.
         const response = await fetch(LOGOUT_API, {
             method: "GET",
             credentials: "include"
@@ -434,6 +462,7 @@ async function loadJobs() {
         );
     }
 }
+
 /* =========================================
    RENDER JOB LIST
 ========================================= */
@@ -746,7 +775,6 @@ async function openJobDetail(jobId) {
 function renderJobDetail(job) {
     jobDetailTitle.textContent = job.title || "Chi tiết việc làm";
 
-    const title = escapeHTML(job.title);
     const company = escapeHTML(job.companyname);
     const location = escapeHTML(job.location || "Chưa cập nhật");
     const jobType = escapeHTML(job.jobtype || "Chưa cập nhật");
@@ -814,11 +842,12 @@ function renderJobDetail(job) {
         ` : ""}
     `;
 }
+
 /* =========================================
    LOAD RESUMES
 ========================================= */
 
-async function loadResumes() {
+async function loadResumes(selectedResumeId) {
     resumeSelect.innerHTML = `
         <option value="">Không đính kèm CV</option>
     `;
@@ -872,12 +901,16 @@ async function loadResumes() {
             resumeSelect.appendChild(option);
         });
 
-        const defaultResume = resumes.find(function (resume) {
-            return resume.is_default === true;
-        });
+        if (selectedResumeId) {
+            resumeSelect.value = String(selectedResumeId);
+        } else {
+            const defaultResume = resumes.find(function (resume) {
+                return resume.is_default === true;
+            });
 
-        if (defaultResume) {
-            resumeSelect.value = String(defaultResume.resume_id);
+            if (defaultResume) {
+                resumeSelect.value = String(defaultResume.resume_id);
+            }
         }
 
         updateResumeLink();
@@ -930,6 +963,144 @@ function updateResumeLink() {
 }
 
 /* =========================================
+   UPLOAD RESUME
+========================================= */
+
+async function uploadResume() {
+
+    if (!currentUser || currentUser.role !== "candidate") {
+        showUploadMessage(
+            "Vui lòng đăng nhập bằng tài khoản ứng viên.",
+            "danger"
+        );
+        return;
+    }
+
+    const file = resumeFile.files[0];
+
+    if (!file) {
+        showUploadMessage(
+            "Vui lòng chọn một file CV trước khi tải lên.",
+            "warning"
+        );
+        return;
+    }
+
+    // Giới hạn dung lượng 5 MB.
+    const maxSize = 5 * 1024 * 1024;
+
+    if (file.size > maxSize) {
+        showUploadMessage(
+            "File CV không được vượt quá 5 MB.",
+            "danger"
+        );
+        resumeFile.value = "";
+        return;
+    }
+
+    // Kiểm tra định dạng file.
+    const allowedExtensions = [
+        "pdf",
+        "docx",
+        "jpg",
+        "jpeg",
+        "png"
+    ];
+
+    const fileName = file.name;
+    const extension = fileName.split(".").pop().toLowerCase();
+
+    if (!allowedExtensions.includes(extension)) {
+        showUploadMessage(
+            "Định dạng không hợp lệ. Chỉ hỗ trợ PDF, DOCX, JPG và PNG.",
+            "danger"
+        );
+        resumeFile.value = "";
+        return;
+    }
+
+    // Kiểm tra loại MIME nếu trình duyệt cung cấp.
+    const allowedMimeTypes = [
+        "application/pdf",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "image/jpeg",
+        "image/png"
+    ];
+
+    if (file.type && !allowedMimeTypes.includes(file.type)) {
+        showUploadMessage(
+            "Loại file không hợp lệ. Vui lòng chọn PDF, DOCX, JPG hoặc PNG.",
+            "danger"
+        );
+        resumeFile.value = "";
+        return;
+    }
+
+    const formData = new FormData();
+
+    formData.append("file", file);
+    formData.append("title", fileName);
+
+    uploadResumeBtn.disabled = true;
+
+    uploadResumeBtn.innerHTML = `
+        <span class="spinner-border spinner-border-sm"></span>
+        Đang tải CV lên...
+    `;
+
+    hideUploadMessage();
+
+    try {
+        const response = await fetch(RESUME_UPLOAD_API, {
+            method: "POST",
+            credentials: "include",
+            body: formData
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || result.success !== true) {
+            throw new Error(
+                result.message || "Không thể tải CV lên."
+            );
+        }
+
+        // Lấy ID CV mới từ backend nếu có.
+        const newResumeId =
+            result.data && result.data.resume_id
+                ? result.data.resume_id
+                : null;
+
+        // Xóa file đã chọn.
+        resumeFile.value = "";
+
+        // Tải lại danh sách CV và tự chọn CV mới.
+        await loadResumes(newResumeId);
+
+        showUploadMessage(
+            result.message || "Tải CV lên thành công!",
+            "success"
+        );
+
+    } catch (error) {
+        console.error("Lỗi tải CV:", error);
+
+        showUploadMessage(
+            error.message || "Không thể tải CV lên. Vui lòng thử lại.",
+            "danger"
+        );
+
+    } finally {
+        uploadResumeBtn.disabled = false;
+
+        uploadResumeBtn.innerHTML = `
+            <i class="bi bi-cloud-arrow-up"></i>
+            Tải CV lên
+        `;
+    }
+}
+
+/* =========================================
    OPEN APPLY MODAL
 ========================================= */
 
@@ -956,7 +1127,12 @@ async function openApplyModal() {
 
     coverLetter.value = "";
 
+    if (resumeFile) {
+        resumeFile.value = "";
+    }
+
     hideApplyMessage();
+    hideUploadMessage();
 
     detailModal.hide();
 
@@ -983,7 +1159,10 @@ async function submitApplication(event) {
     const message = coverLetter.value.trim();
 
     if (!jobId) {
-        showApplyMessage("Không xác định được công việc cần ứng tuyển.", "danger");
+        showApplyMessage(
+            "Không xác định được công việc cần ứng tuyển.",
+            "danger"
+        );
         return;
     }
 
@@ -1000,6 +1179,7 @@ async function submitApplication(event) {
     }
 
     submitApplyBtn.disabled = true;
+
     submitApplyBtn.innerHTML = `
         <span class="spinner-border spinner-border-sm"></span>
         Đang gửi...
@@ -1043,6 +1223,7 @@ async function submitApplication(event) {
 
     } finally {
         submitApplyBtn.disabled = false;
+
         submitApplyBtn.innerHTML = `
             Gửi ứng tuyển <i class="bi bi-send"></i>
         `;
@@ -1106,6 +1287,8 @@ openApplyBtn.addEventListener("click", openApplyModal);
 applyForm.addEventListener("submit", submitApplication);
 
 resumeSelect.addEventListener("change", updateResumeLink);
+
+uploadResumeBtn.addEventListener("click", uploadResume);
 
 logoutBtn.addEventListener("click", logout);
 

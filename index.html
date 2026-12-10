@@ -539,23 +539,62 @@
                             <span id="applyCompanyName">Tên công ty</span>
                         </div>
 
+                        <!-- CHỌN CV ĐÃ LƯU -->
                         <div class="mb-3">
                             <label for="resumeSelect" class="form-label">
-                                Chọn CV <span class="optional-label">(không bắt buộc)</span>
+                                Chọn CV đã lưu
+                                <span class="optional-label">(không bắt buộc)</span>
                             </label>
+
                             <select id="resumeSelect" class="form-select">
                                 <option value="">Không đính kèm CV</option>
                             </select>
+
                             <div id="resumeLinkArea" class="resume-link-area"></div>
+
                             <div class="form-text">
                                 Chỉ hiển thị CV thuộc tài khoản ứng viên đang đăng nhập.
                             </div>
                         </div>
 
+                        <!-- TẢI CV TỪ MÁY TÍNH -->
+                        <div class="mb-3">
+                            <label for="resumeFile" class="form-label">
+                                Hoặc tải CV từ máy tính
+                            </label>
+
+                            <input
+                                type="file"
+                                id="resumeFile"
+                                class="form-control"
+                                accept=".pdf,.docx,.jpg,.jpeg,.png,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png">
+
+                            <div class="form-text">
+                                Hỗ trợ PDF, DOCX, JPG, PNG. Dung lượng tối đa 5 MB.
+                            </div>
+
+                            <div class="d-grid mt-2">
+                                <button
+                                    type="button"
+                                    id="uploadResumeBtn"
+                                    class="btn btn-outline-primary">
+                                    <i class="bi bi-cloud-arrow-up"></i>
+                                    Tải CV lên
+                                </button>
+                            </div>
+
+                            <div id="uploadResumeMessage"
+                                 class="mt-2 small"
+                                 role="status"
+                                 aria-live="polite"></div>
+                        </div>
+
                         <div class="mb-3">
                             <label for="coverLetter" class="form-label">
-                                Thư giới thiệu <span class="optional-label">(không bắt buộc)</span>
+                                Thư giới thiệu
+                                <span class="optional-label">(không bắt buộc)</span>
                             </label>
+
                             <textarea id="coverLetter" class="form-control"
                                       rows="5"
                                       placeholder="Giới thiệu ngắn gọn về bản thân và lý do bạn phù hợp với công việc..."></textarea>
@@ -567,6 +606,7 @@
                     <div class="modal-footer">
                         <button type="button" class="btn btn-reset"
                                 data-bs-dismiss="modal">Hủy</button>
+
                         <button type="submit" class="btn btn-primary-custom"
                                 id="submitApplyBtn">
                             Gửi ứng tuyển <i class="bi bi-send"></i>
