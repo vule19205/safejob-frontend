@@ -2,267 +2,210 @@
 "use strict";
 
 /* =========================================
-   SAFEJOB - FRONTEND CONFIGURATION
+   API CONFIGURATION
 ========================================= */
 
 const API_BASE = "https://safejob-85eu.onrender.com";
 
-const JOBS_API = `${API_BASE}/api/jobs`;
-const SESSION_API = `${API_BASE}/api/session`;
-const LOGOUT_API = `${API_BASE}/logout`;
-const RESUMES_API = `${API_BASE}/api/resumes`;
-const APPLICATIONS_API = `${API_BASE}/api/applications`;
+const JOBS_API = API_BASE + "/api/jobs";
+const SESSION_API = API_BASE + "/api/session";
+const LOGOUT_API = API_BASE + "/logout";
+const RESUMES_API = API_BASE + "/api/resumes";
+const APPLICATIONS_API = API_BASE + "/api/applications";
 
 /* =========================================
    DOM ELEMENTS
 ========================================= */
 
+const authGuest = document.getElementById("authGuest");
+const authUser = document.getElementById("authUser");
+const userName = document.getElementById("userName");
+const logoutBtn = document.getElementById("logoutBtn");
+
 const searchForm = document.getElementById("searchForm");
 const keywordInput = document.getElementById("keyword");
 const locationInput = document.getElementById("location");
 
+const filterForm = document.getElementById("filterForm");
+const filterJobType = document.getElementById("filterJobType");
+const filterCategoryId = document.getElementById("filterCategoryId");
+const filterMinSalary = document.getElementById("filterMinSalary");
+const filterMaxSalary = document.getElementById("filterMaxSalary");
+
+const resetSearchBtn = document.getElementById("resetSearchBtn");
+const pageLimitSelect = document.getElementById("pageLimit");
+
 const jobList = document.getElementById("jobList");
 const jobMessage = document.getElementById("jobMessage");
-const resetSearchBtn = document.getElementById("resetSearchBtn");
+const jobCount = document.getElementById("jobCount");
+const pagination = document.getElementById("pagination");
 
-const authGuest = document.getElementById("authGuest");
-const authUser = document.getElementById("authUser");
-const userNameElement = document.getElementById("userName");
-const logoutBtn = document.getElementById("logoutBtn");
-const employerLink = document.getElementById("employerLink");
-const adminLink = document.getElementById("adminLink");
+const jobDetailModalElement =
+    document.getElementById("jobDetailModal");
 
-const jobDetailModalElement = document.getElementById("jobDetailModal");
-const jobDetailTitle = document.getElementById("jobDetailTitle");
-const jobDetailContent = document.getElementById("jobDetailContent");
-const openApplyBtn = document.getElementById("openApplyBtn");
+const jobDetailTitle =
+    document.getElementById("jobDetailTitle");
 
-const applyModalElement = document.getElementById("applyModal");
-const applyForm = document.getElementById("applyForm");
-const applyJobTitle = document.getElementById("applyJobTitle");
-const applyCompanyName = document.getElementById("applyCompanyName");
-const applyMessage = document.getElementById("applyMessage");
-const resumeSelect = document.getElementById("resumeSelect");
-const resumeLinkArea = document.getElementById("resumeLinkArea");
-const coverLetterInput = document.getElementById("coverLetter");
-const submitApplyBtn = document.getElementById("submitApplyBtn");
+const jobDetailContent =
+    document.getElementById("jobDetailContent");
+
+const openApplyBtn =
+    document.getElementById("openApplyBtn");
+
+const applyModalElement =
+    document.getElementById("applyModal");
+
+const applyForm =
+    document.getElementById("applyForm");
+
+const applyJobId =
+    document.getElementById("applyJobId");
+
+const applyJobTitle =
+    document.getElementById("applyJobTitle");
+
+const applyCompanyName =
+    document.getElementById("applyCompanyName");
+
+const resumeSelect =
+    document.getElementById("resumeSelect");
+
+const resumeLinkArea =
+    document.getElementById("resumeLinkArea");
+
+const coverLetter =
+    document.getElementById("coverLetter");
+
+const applyMessage =
+    document.getElementById("applyMessage");
+
+const submitApplyBtn =
+    document.getElementById("submitApplyBtn");
 
 /* =========================================
    APPLICATION STATE
 ========================================= */
 
 let currentUser = null;
-let allJobs = [];
-let selectedJob = null;
+let currentPage = 1;
+let currentTotalPages = 0;
+let currentTotalRecords = 0;
+let currentJob = null;
 
-let jobDetailModal = null;
+let detailModal = null;
 let applyModal = null;
 
 /* =========================================
-   COMMON FUNCTIONS
+   HELPER FUNCTIONS
 ========================================= */
 
+// Escape HTML để tránh chèn nội dung không an toàn vào giao diện.
 function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, function (character) {
-        const characters = {
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#039;"
-        };
-
-        return characters[character];
-    });
-}
-
-function getResponseData(result) {
-    if (result && typeof result === "object" && "data" in result) {
-        return result.data;
+    if (value === null || value === undefined) {
+        return "";
     }
 
-    return result;
+    return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
 }
 
-function getJobId(job) {
-    return job?.jobid ?? job?.jobId ?? job?.id ?? "";
-}
+// Hiển thị thông báo danh sách việc làm.
+function showJobMessage(message, type) {
+    if (!jobMessage) {
+        return;
+    }
 
-function getJobTitle(job) {
-    return job?.title ?? job?.jobtitle ?? "Chưa có tiêu đề";
-}
-
-function getCompanyName(job) {
-    return job?.companyname ?? job?.companyName ?? job?.company ?? "Chưa cập nhật công ty";
-}
-
-function getJobLocation(job) {
-    return job?.location ?? "Chưa cập nhật";
-}
-
-function getJobSalary(job) {
-    return job?.salary ?? "Thỏa thuận";
-}
-
-function getJobType(job) {
-    return job?.jobtype ?? job?.jobType ?? "Toàn thời gian";
-}
-
-function showJobMessage(message, type = "info") {
-    if (!jobMessage) return;
-
+    jobMessage.className = "alert alert-" + type;
     jobMessage.textContent = message;
-    jobMessage.className = "job-message";
-
-    if (type === "error") {
-        jobMessage.classList.add("error");
-    }
-
-    if (type === "success") {
-        jobMessage.classList.add("success");
-    }
-
     jobMessage.classList.remove("d-none");
 }
 
 function hideJobMessage() {
-    if (!jobMessage) return;
+    if (!jobMessage) {
+        return;
+    }
 
+    jobMessage.classList.add("d-none");
     jobMessage.textContent = "";
-    jobMessage.className = "job-message d-none";
 }
 
-function showApplyMessage(message, type = "info") {
-    if (!applyMessage) return;
+// Hiển thị thông báo trong form ứng tuyển.
+function showApplyMessage(message, type) {
+    if (!applyMessage) {
+        return;
+    }
 
+    applyMessage.className = "alert alert-" + type;
     applyMessage.textContent = message;
-    applyMessage.className = "job-message";
-
-    if (type === "error") {
-        applyMessage.classList.add("error");
-    }
-
-    if (type === "success") {
-        applyMessage.classList.add("success");
-    }
-
     applyMessage.classList.remove("d-none");
 }
 
 function hideApplyMessage() {
-    if (!applyMessage) return;
-
-    applyMessage.textContent = "";
-    applyMessage.className = "job-message d-none";
-}
-
-async function fetchJSON(url, options = {}) {
-    const response = await fetch(url, {
-        credentials: "include",
-        ...options
-    });
-
-    const text = await response.text();
-
-    let result = {};
-
-    if (text) {
-        try {
-            result = JSON.parse(text);
-        } catch {
-            throw new Error("Máy chủ trả về dữ liệu không hợp lệ.");
-        }
-    }
-
-    if (!response.ok) {
-        throw new Error(
-            result.message ||
-            result.error ||
-            `Yêu cầu thất bại (${response.status}).`
-        );
-    }
-
-    if (result && result.success === false) {
-        throw new Error(result.message || "Không thể thực hiện yêu cầu.");
-    }
-
-    return result;
-}
-
-/* =========================================
-   SESSION / LOGIN STATE
-========================================= */
-
-async function loadSession() {
-    try {
-        const result = await fetchJSON(SESSION_API);
-        const data = getResponseData(result);
-
-        if (data && data.loggedIn) {
-            currentUser = data;
-            showLoggedInState(data);
-        } else {
-            currentUser = null;
-            showGuestState();
-        }
-    } catch (error) {
-        console.error("Session error:", error);
-        currentUser = null;
-        showGuestState();
-    }
-}
-
-function showLoggedInState(user) {
-    authGuest?.classList.add("d-none");
-    authUser?.classList.remove("d-none");
-
-    if (userNameElement) {
-        userNameElement.textContent =
-            user.fullName ||
-            user.fullname ||
-            user.name ||
-            "bạn";
-    }
-
-    const role = String(user.role || "").toLowerCase();
-
-    employerLink?.classList.toggle("d-none", role !== "employer");
-    adminLink?.classList.toggle("d-none", role !== "admin");
-}
-
-function showGuestState() {
-    authGuest?.classList.remove("d-none");
-    authUser?.classList.add("d-none");
-
-    employerLink?.classList.add("d-none");
-    adminLink?.classList.add("d-none");
-}
-
-async function logout() {
-    if (!confirm("Bạn có chắc chắn muốn đăng xuất không?")) {
+    if (!applyMessage) {
         return;
     }
 
-    try {
-        await fetch(LOGOUT_API, {
-            method: "POST",
-            credentials: "include"
-        });
-    } catch (error) {
-        console.error("Logout error:", error);
-    }
-
-    currentUser = null;
-    window.location.href = "index.html";
+    applyMessage.classList.add("d-none");
+    applyMessage.textContent = "";
 }
 
-/* =========================================
-   LOAD JOBS
-========================================= */
+// Định dạng tiền lương.
+function formatSalary(job) {
+    const salaryMin = job.salary_min;
+    const salaryMax = job.salary_max;
 
-async function loadJobs() {
-    hideJobMessage();
+    if (salaryMin !== null && salaryMin !== undefined &&
+        salaryMax !== null && salaryMax !== undefined) {
 
+        return formatMoney(salaryMin) + " - " + formatMoney(salaryMax);
+    }
+
+    if (job.salary) {
+        return job.salary;
+    }
+
+    if (salaryMin !== null && salaryMin !== undefined) {
+        return "Từ " + formatMoney(salaryMin);
+    }
+
+    if (salaryMax !== null && salaryMax !== undefined) {
+        return "Đến " + formatMoney(salaryMax);
+    }
+
+    return "Thỏa thuận";
+}
+
+function formatMoney(value) {
+    const number = Number(value);
+
+    if (!Number.isFinite(number)) {
+        return String(value);
+    }
+
+    return number.toLocaleString("vi-VN") + " VNĐ";
+}
+
+// Định dạng ngày.
+function formatDate(value) {
+    if (!value) {
+        return "";
+    }
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return "";
+    }
+
+    return date.toLocaleDateString("vi-VN");
+}
+
+// Trạng thái loading.
+function showJobLoading() {
     jobList.innerHTML = `
         <div class="col-12">
             <div class="loading-box">
@@ -271,44 +214,238 @@ async function loadJobs() {
             </div>
         </div>
     `;
+}
 
+// Lấy nội dung thông báo lỗi từ response.
+async function getResponseMessage(response) {
     try {
-        const result = await fetchJSON(JOBS_API);
-        const data = getResponseData(result);
+        const result = await response.json();
 
-        allJobs = Array.isArray(data) ? data : [];
-
-        renderJobs(allJobs);
+        if (result && result.message) {
+            return result.message;
+        }
     } catch (error) {
-        console.error("Load jobs error:", error);
+        // Không có JSON hợp lệ.
+    }
 
-        jobList.innerHTML = `
-            <div class="col-12">
-                <div class="empty-box">
-                    <i class="bi bi-exclamation-circle"></i>
-                    <strong>Không thể tải danh sách việc làm</strong>
-                    <p>${escapeHTML(error.message)}</p>
-                    <button type="button" class="btn btn-primary-custom" onclick="loadJobs()">
-                        Thử tải lại
-                    </button>
-                </div>
-            </div>
-        `;
+    return "Đã xảy ra lỗi. Vui lòng thử lại.";
+}
+
+/* =========================================
+   SESSION
+========================================= */
+
+async function checkSession() {
+    try {
+        const response = await fetch(SESSION_API, {
+            method: "GET",
+            credentials: "include"
+        });
+
+        if (!response.ok) {
+            currentUser = null;
+            updateAuthUI();
+            return;
+        }
+
+        const result = await response.json();
+
+        if (result.loggedIn === true && result.user) {
+            // Lấy đúng thông tin tài khoản từ result.user.
+            currentUser = result.user;
+        } else {
+            currentUser = null;
+        }
+
+        updateAuthUI();
+
+    } catch (error) {
+        console.error("Không thể kiểm tra phiên đăng nhập:", error);
+
+        currentUser = null;
+        updateAuthUI();
+    }
+}
+
+function updateAuthUI() {
+    if (currentUser) {
+        authGuest.classList.add("d-none");
+        authUser.classList.remove("d-none");
+
+        userName.textContent =
+            currentUser.fullName || "Tài khoản";
+
+    } else {
+        authGuest.classList.remove("d-none");
+        authUser.classList.add("d-none");
+
+        userName.textContent = "Tài khoản";
     }
 }
 
 /* =========================================
-   RENDER JOB CARDS
+   LOGOUT
+========================================= */
+
+async function logout() {
+    if (!confirm("Bạn có chắc chắn muốn đăng xuất?")) {
+        return;
+    }
+
+    try {
+        // LogoutServlet hiện tại hỗ trợ GET.
+        const response = await fetch(LOGOUT_API, {
+            method: "GET",
+            credentials: "include"
+        });
+
+        if (!response.ok) {
+            throw new Error("Không thể đăng xuất.");
+        }
+
+        currentUser = null;
+        updateAuthUI();
+
+        alert("Đăng xuất thành công.");
+
+        window.location.reload();
+
+    } catch (error) {
+        console.error("Lỗi đăng xuất:", error);
+        alert("Không thể đăng xuất. Vui lòng thử lại.");
+    }
+}
+
+/* =========================================
+   BUILD JOB API URL
+========================================= */
+
+function buildJobsURL() {
+    const params = new URLSearchParams();
+
+    const keyword = keywordInput.value.trim();
+    const location = locationInput.value.trim();
+
+    const jobType = filterJobType.value;
+    const categoryId = filterCategoryId.value.trim();
+
+    const minSalary = filterMinSalary.value.trim();
+    const maxSalary = filterMaxSalary.value.trim();
+
+    const limit = Number(pageLimitSelect.value) || 10;
+
+    if (keyword) {
+        params.append("keyword", keyword);
+    }
+
+    if (location) {
+        params.append("location", location);
+    }
+
+    if (jobType) {
+        params.append("jobType", jobType);
+    }
+
+    if (categoryId) {
+        params.append("categoryId", categoryId);
+    }
+
+    if (minSalary !== "") {
+        params.append("minSalary", minSalary);
+    }
+
+    if (maxSalary !== "") {
+        params.append("maxSalary", maxSalary);
+    }
+
+    params.append("page", currentPage);
+    params.append("limit", limit);
+
+    return JOBS_API + "?" + params.toString();
+}
+
+/* =========================================
+   LOAD JOBS
+========================================= */
+
+async function loadJobs() {
+    hideJobMessage();
+    showJobLoading();
+
+    if (jobCount) {
+        jobCount.textContent = "Đang tải việc làm...";
+    }
+
+    try {
+        const url = buildJobsURL();
+
+        const response = await fetch(url, {
+            method: "GET"
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || result.success !== true) {
+            throw new Error(
+                result.message || "Không thể tải danh sách việc làm."
+            );
+        }
+
+        const jobs = Array.isArray(result.data)
+            ? result.data
+            : [];
+
+        const pageInfo = result.pagination || {};
+
+        currentPage = Number(pageInfo.page) || currentPage;
+        currentTotalPages = Number(pageInfo.totalPages) || 0;
+        currentTotalRecords = Number(pageInfo.totalRecords) || 0;
+
+        renderJobs(jobs);
+        renderPagination();
+
+        if (jobCount) {
+            jobCount.textContent =
+                "Tìm thấy " + currentTotalRecords + " việc làm";
+        }
+
+    } catch (error) {
+        console.error("Lỗi tải việc làm:", error);
+
+        jobList.innerHTML = `
+            <div class="col-12">
+                <div class="empty-state">
+                    <i class="bi bi-exclamation-circle"></i>
+                    <h3>Không thể tải việc làm</h3>
+                    <p>${escapeHTML(error.message)}</p>
+                </div>
+            </div>
+        `;
+
+        if (jobCount) {
+            jobCount.textContent = "Không thể tải dữ liệu";
+        }
+
+        pagination.innerHTML = "";
+
+        showJobMessage(
+            "Không thể kết nối đến máy chủ. Nếu backend đang ở chế độ ngủ, hãy chờ máy chủ khởi động rồi thử lại.",
+            "warning"
+        );
+    }
+}
+/* =========================================
+   RENDER JOB LIST
 ========================================= */
 
 function renderJobs(jobs) {
-    if (!Array.isArray(jobs) || jobs.length === 0) {
+    if (!jobs || jobs.length === 0) {
         jobList.innerHTML = `
             <div class="col-12">
-                <div class="empty-box">
-                    <i class="bi bi-briefcase"></i>
-                    <strong>Chưa tìm thấy việc làm phù hợp</strong>
-                    <p>Bạn hãy thử thay đổi từ khóa hoặc địa điểm tìm kiếm.</p>
+                <div class="empty-state">
+                    <i class="bi bi-search"></i>
+                    <h3>Không tìm thấy việc làm phù hợp</h3>
+                    <p>Hãy thử thay đổi từ khóa hoặc điều kiện tìm kiếm.</p>
                 </div>
             </div>
         `;
@@ -316,89 +453,232 @@ function renderJobs(jobs) {
         return;
     }
 
-    jobList.innerHTML = jobs.map(function (job) {
-        const id = escapeHTML(getJobId(job));
-        const title = escapeHTML(getJobTitle(job));
-        const company = escapeHTML(getCompanyName(job));
-        const location = escapeHTML(getJobLocation(job));
-        const salary = escapeHTML(getJobSalary(job));
-        const type = escapeHTML(getJobType(job));
-        const description = escapeHTML(job.description || "Nhà tuyển dụng chưa cập nhật mô tả công việc.");
+    let html = "";
 
-        return `
-            <div class="col-md-6 col-lg-4">
+    jobs.forEach(function (job) {
+        const jobId = Number(job.jobid);
+
+        const title = escapeHTML(job.title);
+        const company = escapeHTML(job.companyname);
+        const location = escapeHTML(job.location || "Chưa cập nhật");
+        const jobType = escapeHTML(job.jobtype || "Chưa cập nhật");
+        const category = escapeHTML(job.category_name || "");
+
+        const description = escapeHTML(
+            job.description || "Nhà tuyển dụng chưa cung cấp mô tả."
+        );
+
+        const salary = escapeHTML(formatSalary(job));
+
+        html += `
+            <div class="col-lg-4 col-md-6">
                 <article class="job-card">
+
                     <div class="job-card-top">
                         <div class="job-company-logo">
                             <i class="bi bi-building"></i>
                         </div>
-                        <span class="job-type">${type}</span>
+
+                        <span class="job-verified">
+                            <i class="bi bi-patch-check-fill"></i>
+                            Đã kiểm duyệt
+                        </span>
                     </div>
 
                     <h3 class="job-card-title">${title}</h3>
-                    <div class="job-company">${company}</div>
+
+                    <div class="job-card-company">
+                        <i class="bi bi-building"></i>
+                        ${company}
+                    </div>
 
                     <div class="job-card-info">
-                        <span><i class="bi bi-geo-alt"></i>${location}</span>
-                        <span><i class="bi bi-briefcase"></i>${type}</span>
+                        <span class="job-info-item">
+                            <i class="bi bi-geo-alt"></i>
+                            ${location}
+                        </span>
+
+                        <span class="job-info-item">
+                            <i class="bi bi-briefcase"></i>
+                            ${jobType}
+                        </span>
+
+                        ${category ? `
+                            <span class="job-info-item">
+                                <i class="bi bi-grid"></i>
+                                ${category}
+                            </span>
+                        ` : ""}
                     </div>
 
-                    <p class="job-card-description">${description}</p>
+                    <p class="job-card-description">
+                        ${description}
+                    </p>
 
                     <div class="job-card-bottom">
-                        <span class="job-card-salary">${salary}</span>
-                        <button type="button"
-                                class="job-detail-button"
-                                data-job-id="${id}">
-                            Xem chi tiết <i class="bi bi-arrow-right"></i>
-                        </button>
+                        <span class="job-card-salary">
+                            <i class="bi bi-cash-stack"></i>
+                            ${salary}
+                        </span>
+
+                        <span class="job-card-type">
+                            ${jobType}
+                        </span>
                     </div>
+
+                    <button type="button"
+                            class="job-detail-button"
+                            data-job-id="${jobId}">
+                        Xem chi tiết
+                        <i class="bi bi-arrow-right"></i>
+                    </button>
+
                 </article>
             </div>
         `;
-    }).join("");
+    });
+
+    jobList.innerHTML = html;
 }
 
 /* =========================================
-   SEARCH JOBS
+   PAGINATION
 ========================================= */
 
-function searchJobs() {
-    const keyword = (keywordInput?.value || "").trim().toLowerCase();
-    const location = (locationInput?.value || "").trim().toLowerCase();
-
-    const filteredJobs = allJobs.filter(function (job) {
-        const title = getJobTitle(job).toLowerCase();
-        const company = getCompanyName(job).toLowerCase();
-        const jobLocation = getJobLocation(job).toLowerCase();
-
-        const matchesKeyword =
-            !keyword ||
-            title.includes(keyword) ||
-            company.includes(keyword);
-
-        const matchesLocation =
-            !location ||
-            jobLocation.includes(location);
-
-        return matchesKeyword && matchesLocation;
-    });
-
-    renderJobs(filteredJobs);
-
-    if (filteredJobs.length > 0) {
-        showJobMessage(`Tìm thấy ${filteredJobs.length} công việc phù hợp.`, "success");
-    } else {
-        showJobMessage("Không tìm thấy công việc phù hợp với thông tin tìm kiếm.", "info");
+function renderPagination() {
+    if (!pagination) {
+        return;
     }
+
+    pagination.innerHTML = "";
+
+    if (currentTotalPages <= 1) {
+        return;
+    }
+
+    let html = "";
+
+    html += `
+        <li class="page-item ${currentPage <= 1 ? "disabled" : ""}">
+            <button class="page-link"
+                    type="button"
+                    data-page="${currentPage - 1}"
+                    aria-label="Trang trước">
+                <i class="bi bi-chevron-left"></i>
+            </button>
+        </li>
+    `;
+
+    let startPage = Math.max(1, currentPage - 2);
+    let endPage = Math.min(currentTotalPages, currentPage + 2);
+
+    if (currentPage <= 3) {
+        endPage = Math.min(5, currentTotalPages);
+    }
+
+    if (currentPage >= currentTotalPages - 2) {
+        startPage = Math.max(1, currentTotalPages - 4);
+    }
+
+    for (let page = startPage; page <= endPage; page++) {
+        html += `
+            <li class="page-item ${page === currentPage ? "active" : ""}">
+                <button class="page-link"
+                        type="button"
+                        data-page="${page}">
+                    ${page}
+                </button>
+            </li>
+        `;
+    }
+
+    html += `
+        <li class="page-item ${currentPage >= currentTotalPages ? "disabled" : ""}">
+            <button class="page-link"
+                    type="button"
+                    data-page="${currentPage + 1}"
+                    aria-label="Trang sau">
+                <i class="bi bi-chevron-right"></i>
+            </button>
+        </li>
+    `;
+
+    pagination.innerHTML = html;
 }
 
-function resetSearch() {
-    if (keywordInput) keywordInput.value = "";
-    if (locationInput) locationInput.value = "";
+/* =========================================
+   SEARCH AND FILTER
+========================================= */
 
-    hideJobMessage();
-    renderJobs(allJobs);
+function validateFilters() {
+    const categoryId = filterCategoryId.value.trim();
+    const minSalary = filterMinSalary.value.trim();
+    const maxSalary = filterMaxSalary.value.trim();
+
+    if (categoryId !== "" &&
+        (!Number.isInteger(Number(categoryId)) || Number(categoryId) < 1)) {
+
+        alert("Mã danh mục phải là số nguyên lớn hơn 0.");
+        filterCategoryId.focus();
+        return false;
+    }
+
+    if (minSalary !== "" &&
+        (!Number.isFinite(Number(minSalary)) || Number(minSalary) < 0)) {
+
+        alert("Lương tối thiểu không được âm.");
+        filterMinSalary.focus();
+        return false;
+    }
+
+    if (maxSalary !== "" &&
+        (!Number.isFinite(Number(maxSalary)) || Number(maxSalary) < 0)) {
+
+        alert("Lương tối đa không được âm.");
+        filterMaxSalary.focus();
+        return false;
+    }
+
+    if (minSalary !== "" && maxSalary !== "" &&
+        Number(minSalary) > Number(maxSalary)) {
+
+        alert("Lương tối thiểu không được lớn hơn lương tối đa.");
+        filterMinSalary.focus();
+        return false;
+    }
+
+    return true;
+}
+
+function handleSearch(event) {
+    event.preventDefault();
+
+    currentPage = 1;
+    loadJobs();
+
+    document.getElementById("jobs").scrollIntoView({
+        behavior: "smooth"
+    });
+}
+
+function handleFilter(event) {
+    event.preventDefault();
+
+    if (!validateFilters()) {
+        return;
+    }
+
+    currentPage = 1;
+    loadJobs();
+}
+
+function resetFilters() {
+    searchForm.reset();
+    filterForm.reset();
+
+    currentPage = 1;
+
+    loadJobs();
 }
 
 /* =========================================
@@ -406,16 +686,16 @@ function resetSearch() {
 ========================================= */
 
 async function openJobDetail(jobId) {
-    selectedJob = allJobs.find(function (job) {
-        return String(getJobId(job)) === String(jobId);
-    }) || null;
-
-    if (!selectedJob) {
-        alert("Không tìm thấy công việc này.");
+    if (!jobId || !Number.isInteger(Number(jobId))) {
+        alert("Mã công việc không hợp lệ.");
         return;
     }
 
-    jobDetailTitle.textContent = getJobTitle(selectedJob);
+    currentJob = null;
+
+    openApplyBtn.disabled = true;
+
+    jobDetailTitle.textContent = "Đang tải thông tin...";
 
     jobDetailContent.innerHTML = `
         <div class="loading-box">
@@ -424,77 +704,229 @@ async function openJobDetail(jobId) {
         </div>
     `;
 
-    openApplyBtn.disabled = true;
-
-    jobDetailModal.show();
+    detailModal.show();
 
     try {
-        const result = await fetchJSON(`${JOBS_API}/${encodeURIComponent(jobId)}`);
-        const data = getResponseData(result);
+        const response = await fetch(
+            JOBS_API + "/" + encodeURIComponent(jobId),
+            {
+                method: "GET"
+            }
+        );
 
-        const detail = data && !Array.isArray(data) ? data : selectedJob;
+        const result = await response.json();
 
-        selectedJob = detail;
-        renderJobDetail(detail);
+        if (!response.ok || result.success !== true || !result.data) {
+            throw new Error(
+                result.message || "Không tìm thấy công việc."
+            );
+        }
+
+        currentJob = result.data;
+
+        renderJobDetail(currentJob);
 
         openApplyBtn.disabled = false;
+
     } catch (error) {
-        console.error("Job detail error:", error);
+        console.error("Lỗi xem chi tiết:", error);
 
-        // Nếu API chi tiết chưa phản hồi, vẫn hiển thị thông tin có trong danh sách.
-        renderJobDetail(selectedJob);
-        openApplyBtn.disabled = false;
+        jobDetailTitle.textContent = "Không thể tải thông tin";
+
+        jobDetailContent.innerHTML = `
+            <div class="empty-state">
+                <i class="bi bi-exclamation-circle"></i>
+                <h3>Không thể tải chi tiết công việc</h3>
+                <p>${escapeHTML(error.message)}</p>
+            </div>
+        `;
     }
 }
 
 function renderJobDetail(job) {
-    const title = escapeHTML(getJobTitle(job));
-    const company = escapeHTML(getCompanyName(job));
-    const location = escapeHTML(getJobLocation(job));
-    const salary = escapeHTML(getJobSalary(job));
-    const type = escapeHTML(getJobType(job));
-    const description = escapeHTML(job.description || "Chưa cập nhật.");
-    const requirements = escapeHTML(job.requirements || "Chưa cập nhật.");
-    const contactEmail = escapeHTML(job.contactemail || job.contactEmail || "Chưa cập nhật.");
+    jobDetailTitle.textContent = job.title || "Chi tiết việc làm";
 
-    jobDetailTitle.textContent = getJobTitle(job);
+    const title = escapeHTML(job.title);
+    const company = escapeHTML(job.companyname);
+    const location = escapeHTML(job.location || "Chưa cập nhật");
+    const jobType = escapeHTML(job.jobtype || "Chưa cập nhật");
+    const salary = escapeHTML(formatSalary(job));
+    const category = escapeHTML(job.category_name || "Chưa phân loại");
+    const description = escapeHTML(
+        job.description || "Chưa có mô tả công việc."
+    );
+    const requirements = escapeHTML(
+        job.requirements || "Chưa cập nhật yêu cầu."
+    );
+    const contactEmail = escapeHTML(job.contactemail || "");
+    const createdAt = escapeHTML(formatDate(job.createdat));
 
     jobDetailContent.innerHTML = `
-        <div class="job-detail-summary">
-            <h4 class="mb-2">${title}</h4>
-            <p class="text-secondary mb-3">${company}</p>
+        <div class="detail-company">
+            <i class="bi bi-building"></i>
+            ${company}
         </div>
 
-        <div class="safejob-detail-row">
-            <div class="safejob-detail-label">Địa điểm</div>
-            <div class="safejob-detail-value">${location}</div>
+        <div class="detail-meta">
+            <span>
+                <i class="bi bi-geo-alt"></i>
+                ${location}
+            </span>
+
+            <span>
+                <i class="bi bi-briefcase"></i>
+                ${jobType}
+            </span>
+
+            <span>
+                <i class="bi bi-cash-stack"></i>
+                ${salary}
+            </span>
+
+            <span>
+                <i class="bi bi-grid"></i>
+                ${category}
+            </span>
         </div>
 
-        <div class="safejob-detail-row">
-            <div class="safejob-detail-label">Mức lương</div>
-            <div class="safejob-detail-value">${salary}</div>
-        </div>
-
-        <div class="safejob-detail-row">
-            <div class="safejob-detail-label">Hình thức</div>
-            <div class="safejob-detail-value">${type}</div>
-        </div>
-
-        <div class="safejob-detail-row">
-            <div class="safejob-detail-label">Email liên hệ</div>
-            <div class="safejob-detail-value">${contactEmail}</div>
-        </div>
-
-        <div class="safejob-detail-section">
-            <h6><i class="bi bi-card-text me-2"></i>Mô tả công việc</h6>
+        <div class="detail-section">
+            <h6><i class="bi bi-file-text"></i> Mô tả công việc</h6>
             <p>${description}</p>
         </div>
 
-        <div class="safejob-detail-section">
-            <h6><i class="bi bi-list-check me-2"></i>Yêu cầu công việc</h6>
+        <div class="detail-section">
+            <h6><i class="bi bi-list-check"></i> Yêu cầu công việc</h6>
             <p>${requirements}</p>
         </div>
+
+        ${contactEmail ? `
+            <div class="detail-section">
+                <h6><i class="bi bi-envelope"></i> Email liên hệ</h6>
+                <p>${contactEmail}</p>
+            </div>
+        ` : ""}
+
+        ${createdAt ? `
+            <div class="detail-section">
+                <h6><i class="bi bi-calendar3"></i> Ngày đăng</h6>
+                <p>${createdAt}</p>
+            </div>
+        ` : ""}
     `;
+}
+/* =========================================
+   LOAD RESUMES
+========================================= */
+
+async function loadResumes() {
+    resumeSelect.innerHTML = `
+        <option value="">Không đính kèm CV</option>
+    `;
+
+    resumeLinkArea.innerHTML = "";
+
+    if (!currentUser || currentUser.role !== "candidate") {
+        return;
+    }
+
+    try {
+        const response = await fetch(RESUMES_API, {
+            method: "GET",
+            credentials: "include"
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || result.success !== true) {
+            throw new Error(
+                result.message || "Không thể tải danh sách CV."
+            );
+        }
+
+        const resumes = Array.isArray(result.data)
+            ? result.data
+            : [];
+
+        if (resumes.length === 0) {
+            resumeSelect.innerHTML = `
+                <option value="">Bạn chưa có CV nào</option>
+            `;
+
+            resumeLinkArea.textContent =
+                "Bạn có thể tiếp tục ứng tuyển mà không đính kèm CV.";
+
+            return;
+        }
+
+        resumes.forEach(function (resume) {
+            const option = document.createElement("option");
+
+            option.value = resume.resume_id;
+
+            option.textContent =
+                resume.title +
+                (resume.is_default ? " (Mặc định)" : "");
+
+            option.dataset.fileUrl = resume.file_url || "";
+
+            resumeSelect.appendChild(option);
+        });
+
+        const defaultResume = resumes.find(function (resume) {
+            return resume.is_default === true;
+        });
+
+        if (defaultResume) {
+            resumeSelect.value = String(defaultResume.resume_id);
+        }
+
+        updateResumeLink();
+
+    } catch (error) {
+        console.error("Lỗi tải CV:", error);
+
+        resumeSelect.innerHTML = `
+            <option value="">Không thể tải danh sách CV</option>
+        `;
+
+        resumeLinkArea.textContent =
+            "Không thể tải danh sách CV. Bạn vẫn có thể ứng tuyển không kèm CV.";
+    }
+}
+
+function updateResumeLink() {
+    const selectedOption =
+        resumeSelect.options[resumeSelect.selectedIndex];
+
+    if (!selectedOption || !selectedOption.dataset.fileUrl) {
+        resumeLinkArea.innerHTML = "";
+        return;
+    }
+
+    const fileUrl = selectedOption.dataset.fileUrl;
+
+    try {
+        const parsedUrl = new URL(fileUrl);
+
+        if (parsedUrl.protocol !== "http:" &&
+            parsedUrl.protocol !== "https:") {
+            resumeLinkArea.textContent = "";
+            return;
+        }
+
+        const link = document.createElement("a");
+
+        link.href = parsedUrl.href;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Xem CV đã chọn";
+
+        resumeLinkArea.innerHTML = "";
+        resumeLinkArea.appendChild(link);
+
+    } catch (error) {
+        resumeLinkArea.innerHTML = "";
+    }
 }
 
 /* =========================================
@@ -502,97 +934,35 @@ function renderJobDetail(job) {
 ========================================= */
 
 async function openApplyModal() {
-    if (!selectedJob) {
-        alert("Không tìm thấy thông tin công việc.");
+    if (!currentJob) {
         return;
     }
 
     if (!currentUser) {
-        alert("Bạn cần đăng nhập để ứng tuyển.");
+        alert("Vui lòng đăng nhập để ứng tuyển.");
+
         window.location.href = "login.html";
         return;
     }
 
-    const role = String(currentUser.role || "").toLowerCase();
-
-    if (role !== "candidate") {
-        alert("Chỉ tài khoản ứng viên mới có thể ứng tuyển.");
+    if (currentUser.role !== "candidate") {
+        alert("Chỉ tài khoản ứng viên mới có quyền ứng tuyển.");
         return;
     }
 
-    applyJobTitle.textContent = getJobTitle(selectedJob);
-    applyCompanyName.textContent = getCompanyName(selectedJob);
+    applyJobId.value = currentJob.jobid;
+    applyJobTitle.textContent = currentJob.title || "";
+    applyCompanyName.textContent = currentJob.companyname || "";
 
-    coverLetterInput.value = "";
+    coverLetter.value = "";
+
     hideApplyMessage();
 
-    resumeSelect.innerHTML = `<option value="">Không sử dụng CV đã lưu</option>`;
-    resumeLinkArea.textContent = "Đang tải danh sách CV...";
-
-    jobDetailModal.hide();
-
-    applyModal.show();
+    detailModal.hide();
 
     await loadResumes();
-}
 
-/* =========================================
-   LOAD RESUMES
-========================================= */
-
-async function loadResumes() {
-    try {
-        const result = await fetchJSON(RESUMES_API);
-        const data = getResponseData(result);
-
-        const resumes = Array.isArray(data) ? data : [];
-
-        resumeSelect.innerHTML = `
-            <option value="">Không sử dụng CV đã lưu</option>
-        `;
-
-        if (resumes.length === 0) {
-            resumeLinkArea.textContent =
-                "Bạn chưa có CV được lưu trong tài khoản.";
-            return;
-        }
-
-        resumes.forEach(function (resume) {
-            const resumeId =
-                resume.resume_id ??
-                resume.resumeId ??
-                resume.id;
-
-            const resumeTitle =
-                resume.title ??
-                resume.name ??
-                "CV chưa đặt tên";
-
-            if (resumeId === undefined || resumeId === null) {
-                return;
-            }
-
-            const option = document.createElement("option");
-            option.value = resumeId;
-            option.textContent = resume.is_default
-                ? `${resumeTitle} (Mặc định)`
-                : resumeTitle;
-
-            if (resume.isDefault) {
-                option.textContent = `${resumeTitle} (Mặc định)`;
-            }
-
-            resumeSelect.appendChild(option);
-        });
-
-        resumeLinkArea.textContent =
-            "Chọn một CV đã lưu để gửi cùng hồ sơ ứng tuyển.";
-    } catch (error) {
-        console.error("Load resumes error:", error);
-
-        resumeLinkArea.textContent =
-            "Không thể tải danh sách CV. Bạn vẫn có thể gửi ứng tuyển mà không chọn CV.";
-    }
+    applyModal.show();
 }
 
 /* =========================================
@@ -602,20 +972,20 @@ async function loadResumes() {
 async function submitApplication(event) {
     event.preventDefault();
 
-    if (!selectedJob) {
-        showApplyMessage("Không tìm thấy thông tin công việc.", "error");
-        return;
-    }
-
-    if (!currentUser) {
-        alert("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+    if (!currentUser || currentUser.role !== "candidate") {
+        alert("Vui lòng đăng nhập bằng tài khoản ứng viên.");
         window.location.href = "login.html";
         return;
     }
 
-    const jobId = getJobId(selectedJob);
+    const jobId = applyJobId.value;
     const resumeId = resumeSelect.value;
-    const coverLetter = coverLetterInput.value.trim();
+    const message = coverLetter.value.trim();
+
+    if (!jobId) {
+        showApplyMessage("Không xác định được công việc cần ứng tuyển.", "danger");
+        return;
+    }
 
     const formData = new URLSearchParams();
 
@@ -625,41 +995,57 @@ async function submitApplication(event) {
         formData.append("resumeId", resumeId);
     }
 
-    if (coverLetter) {
-        formData.append("coverLetter", coverLetter);
+    if (message) {
+        formData.append("coverLetter", message);
     }
 
     submitApplyBtn.disabled = true;
     submitApplyBtn.innerHTML = `
-        <span class="spinner-border spinner-border-sm me-2"></span>
+        <span class="spinner-border spinner-border-sm"></span>
         Đang gửi...
     `;
 
     hideApplyMessage();
 
     try {
-        await fetchJSON(APPLICATIONS_API, {
+        const response = await fetch(APPLICATIONS_API, {
             method: "POST",
+            credentials: "include",
             headers: {
                 "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"
             },
             body: formData.toString()
         });
 
-        showApplyMessage("Ứng tuyển thành công! Hồ sơ của bạn đã được gửi.", "success");
+        const result = await response.json();
+
+        if (!response.ok || result.success !== true) {
+            throw new Error(
+                result.message || "Không thể gửi hồ sơ ứng tuyển."
+            );
+        }
+
+        showApplyMessage(
+            result.message || "Ứng tuyển thành công!",
+            "success"
+        );
 
         applyForm.reset();
 
         setTimeout(function () {
             applyModal.hide();
-        }, 1800);
+        }, 1500);
 
     } catch (error) {
-        console.error("Apply error:", error);
-        showApplyMessage(error.message || "Không thể gửi ứng tuyển. Vui lòng thử lại.", "error");
+        console.error("Lỗi ứng tuyển:", error);
+
+        showApplyMessage(error.message, "danger");
+
     } finally {
         submitApplyBtn.disabled = false;
-        submitApplyBtn.innerHTML = `Gửi ứng tuyển <i class="bi bi-send"></i>`;
+        submitApplyBtn.innerHTML = `
+            Gửi ứng tuyển <i class="bi bi-send"></i>
+        `;
     }
 }
 
@@ -667,43 +1053,71 @@ async function submitApplication(event) {
    EVENT LISTENERS
 ========================================= */
 
-function registerEvents() {
-    searchForm?.addEventListener("submit", function (event) {
-        event.preventDefault();
-        searchJobs();
+searchForm.addEventListener("submit", handleSearch);
+
+filterForm.addEventListener("submit", handleFilter);
+
+resetSearchBtn.addEventListener("click", resetFilters);
+
+pageLimitSelect.addEventListener("change", function () {
+    currentPage = 1;
+    loadJobs();
+});
+
+pagination.addEventListener("click", function (event) {
+    const button = event.target.closest("button[data-page]");
+
+    if (!button) {
+        return;
+    }
+
+    const nextPage = Number(button.dataset.page);
+
+    if (!Number.isInteger(nextPage) ||
+        nextPage < 1 ||
+        nextPage > currentTotalPages ||
+        nextPage === currentPage) {
+        return;
+    }
+
+    currentPage = nextPage;
+
+    loadJobs();
+
+    document.getElementById("jobs").scrollIntoView({
+        behavior: "smooth"
     });
+});
 
-    resetSearchBtn?.addEventListener("click", resetSearch);
+jobList.addEventListener("click", function (event) {
+    const button = event.target.closest("[data-job-id]");
 
-    logoutBtn?.addEventListener("click", logout);
+    if (!button) {
+        return;
+    }
 
-    jobList?.addEventListener("click", function (event) {
-        const button = event.target.closest(".job-detail-button");
+    const jobId = Number(button.dataset.jobId);
 
-        if (!button) return;
+    openJobDetail(jobId);
+});
 
-        const jobId = button.dataset.jobId;
+openApplyBtn.addEventListener("click", openApplyModal);
 
-        if (jobId) {
-            openJobDetail(jobId);
-        }
-    });
+applyForm.addEventListener("submit", submitApplication);
 
-    openApplyBtn?.addEventListener("click", openApplyModal);
+resumeSelect.addEventListener("change", updateResumeLink);
 
-    applyForm?.addEventListener("submit", submitApplication);
-}
+logoutBtn.addEventListener("click", logout);
 
 /* =========================================
    INITIALIZE
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", async function () {
-    jobDetailModal = new bootstrap.Modal(jobDetailModalElement);
+    detailModal = new bootstrap.Modal(jobDetailModalElement);
     applyModal = new bootstrap.Modal(applyModalElement);
 
-    registerEvents();
+    await checkSession();
 
-    await loadSession();
     await loadJobs();
 });
