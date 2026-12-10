@@ -16,6 +16,74 @@
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="css/employer.css">
+
+    <style>
+        .application-filter {
+            min-width: 190px;
+        }
+
+        .application-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #eaf2ff;
+            color: #2563eb;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .application-detail-label {
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .application-detail-value {
+            color: #1e293b;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .application-info-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px;
+            height: 100%;
+        }
+
+        .application-content {
+            white-space: pre-line;
+            overflow-wrap: anywhere;
+            color: #475569;
+            line-height: 1.7;
+        }
+
+        .application-status-select {
+            min-width: 160px;
+        }
+
+        .resume-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            color: #2563eb;
+            background: #eff6ff;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .resume-link:hover {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+    </style>
 </head>
 
 <body>
@@ -45,6 +113,11 @@
                 <i class="bi bi-briefcase"></i>
                 <span>Tin tuyển dụng của tôi</span>
             </a>
+
+            <a href="#applicationSection">
+                <i class="bi bi-people"></i>
+                <span>Quản lý ứng viên</span>
+            </a>
         </nav>
 
         <div class="sidebar-bottom">
@@ -71,7 +144,7 @@
 
             <div>
                 <h4>Quản lý tuyển dụng</h4>
-                <p>Quản lý và theo dõi hoạt động tuyển dụng của doanh nghiệp.</p>
+                <p>Quản lý tin tuyển dụng và theo dõi hồ sơ ứng viên.</p>
             </div>
 
             <div class="user-info">
@@ -135,7 +208,6 @@
                 </div>
             </div>
 
-
             <div class="stat-card">
                 <div class="stat-icon orange">
                     <i class="bi bi-clock-history"></i>
@@ -148,7 +220,6 @@
                 </div>
             </div>
 
-
             <div class="stat-card">
                 <div class="stat-icon green">
                     <i class="bi bi-check-circle"></i>
@@ -160,7 +231,6 @@
                     <small>Tin đã được chấp thuận</small>
                 </div>
             </div>
-
 
             <div class="stat-card">
                 <div class="stat-icon red">
@@ -211,30 +281,18 @@
                             Tên công việc <span class="text-danger">*</span>
                         </label>
 
-                        <input
-                            type="text"
-                            class="form-control"
-                            id="title"
-                            placeholder="Ví dụ: Nhân viên lập trình Java"
-                            required
-                        >
+                        <input type="text" class="form-control" id="title"
+                               placeholder="Ví dụ: Nhân viên lập trình Java" required>
                     </div>
-
 
                     <div class="col-md-6 mb-3">
                         <label for="companyName" class="form-label">
                             Tên công ty <span class="text-danger">*</span>
                         </label>
 
-                        <input
-                            type="text"
-                            class="form-control"
-                            id="companyName"
-                            placeholder="Nhập tên doanh nghiệp"
-                            required
-                        >
+                        <input type="text" class="form-control" id="companyName"
+                               placeholder="Nhập tên doanh nghiệp" required>
                     </div>
-
 
                     <div class="col-md-6 mb-3">
                         <label for="location" class="form-label">
@@ -246,16 +304,10 @@
                                 <i class="bi bi-geo-alt"></i>
                             </span>
 
-                            <input
-                                type="text"
-                                class="form-control"
-                                id="location"
-                                placeholder="Ví dụ: TP. Hồ Chí Minh"
-                                required
-                            >
+                            <input type="text" class="form-control" id="location"
+                                   placeholder="Ví dụ: TP. Hồ Chí Minh" required>
                         </div>
                     </div>
-
 
                     <div class="col-md-6 mb-3">
                         <label for="salary" class="form-label">
@@ -267,16 +319,10 @@
                                 <i class="bi bi-cash-stack"></i>
                             </span>
 
-                            <input
-                                type="text"
-                                class="form-control"
-                                id="salary"
-                                placeholder="Ví dụ: 10 - 15 triệu VNĐ"
-                                required
-                            >
+                            <input type="text" class="form-control" id="salary"
+                                   placeholder="Ví dụ: 10 - 15 triệu VNĐ" required>
                         </div>
                     </div>
-
 
                     <div class="col-md-6 mb-3">
                         <label for="jobType" class="form-label">
@@ -292,7 +338,6 @@
                         </select>
                     </div>
 
-
                     <div class="col-md-6 mb-3">
                         <label for="contactEmail" class="form-label">
                             Email liên hệ <span class="text-danger">*</span>
@@ -303,13 +348,8 @@
                                 <i class="bi bi-envelope"></i>
                             </span>
 
-                            <input
-                                type="email"
-                                class="form-control"
-                                id="contactEmail"
-                                placeholder="contact@company.com"
-                                required
-                            >
+                            <input type="email" class="form-control" id="contactEmail"
+                                   placeholder="contact@company.com" required>
                         </div>
                     </div>
 
@@ -330,13 +370,9 @@
                         Mô tả công việc <span class="text-danger">*</span>
                     </label>
 
-                    <textarea
-                        class="form-control"
-                        id="description"
-                        rows="5"
-                        placeholder="Mô tả công việc, nhiệm vụ và trách nhiệm..."
-                        required
-                    ></textarea>
+                    <textarea class="form-control" id="description" rows="5"
+                              placeholder="Mô tả công việc, nhiệm vụ và trách nhiệm..."
+                              required></textarea>
                 </div>
 
 
@@ -345,13 +381,9 @@
                         Yêu cầu ứng viên <span class="text-danger">*</span>
                     </label>
 
-                    <textarea
-                        class="form-control"
-                        id="requirements"
-                        rows="4"
-                        placeholder="Nhập kỹ năng, kinh nghiệm và trình độ cần thiết..."
-                        required
-                    ></textarea>
+                    <textarea class="form-control" id="requirements" rows="4"
+                              placeholder="Nhập kỹ năng, kinh nghiệm và trình độ cần thiết..."
+                              required></textarea>
                 </div>
 
 
@@ -372,18 +404,13 @@
                         Đăng tin tuyển dụng
                     </button>
 
-                    <button
-                        type="button"
-                        class="btn-cancel"
-                        id="cancelEditBtn"
-                        style="display:none;"
-                    >
+                    <button type="button" class="btn-cancel"
+                            id="cancelEditBtn" style="display:none;">
                         <i class="bi bi-x-circle"></i>
                         Hủy chỉnh sửa
                     </button>
 
                 </div>
-
 
                 <div id="formMessage" class="mt-3"></div>
 
@@ -410,14 +437,10 @@
 
             </div>
 
-
             <div id="jobMessage"></div>
 
-
             <div class="table-responsive">
-
                 <table class="table align-middle">
-
                     <thead>
                         <tr>
                             <th>Công việc</th>
@@ -429,21 +452,224 @@
                     </thead>
 
                     <tbody id="jobTableBody">
-
                         <tr>
                             <td colspan="5" class="text-center py-4">
                                 <div class="spinner-border spinner-border-sm text-primary"></div>
                                 <span class="ms-2">Đang tải dữ liệu...</span>
                             </td>
                         </tr>
-
                     </tbody>
-
                 </table>
-
             </div>
 
         </section>
+
+
+        <!-- APPLICATION MANAGEMENT -->
+        <section class="content-card" id="applicationSection">
+
+            <div class="section-heading">
+                <div>
+                    <span class="section-subtitle">QUẢN LÝ HỒ SƠ</span>
+                    <h5>Ứng viên đã ứng tuyển</h5>
+                    <p>Theo dõi hồ sơ và cập nhật kết quả tuyển dụng.</p>
+                </div>
+
+                <button class="btn-refresh" id="refreshApplicationsBtn" type="button">
+                    <i class="bi bi-arrow-clockwise"></i>
+                    Làm mới
+                </button>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label for="applicationJobFilter" class="form-label fw-semibold">
+                        Lọc theo tin tuyển dụng
+                    </label>
+
+                    <select class="form-select application-filter" id="applicationJobFilter">
+                        <option value="">Tất cả tin tuyển dụng</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="applicationStatusFilter" class="form-label fw-semibold">
+                        Lọc theo trạng thái
+                    </label>
+
+                    <select class="form-select application-filter" id="applicationStatusFilter">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="Submitted">Đã nộp</option>
+                        <option value="Reviewing">Đang xem xét</option>
+                        <option value="Shortlisted">Tiềm năng</option>
+                        <option value="Rejected">Từ chối</option>
+                        <option value="Hired">Đã tuyển</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="applicationMessage"></div>
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="text-muted small">
+                    Tổng số hồ sơ:
+                    <strong id="applicationTotal">0</strong>
+                </span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Ứng viên</th>
+                            <th>Vị trí ứng tuyển</th>
+                            <th>Ngày ứng tuyển</th>
+                            <th>Trạng thái</th>
+                            <th class="text-center">Thao tác</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="applicationTableBody">
+                        <tr>
+                            <td colspan="5" class="text-center py-4">
+                                <div class="spinner-border spinner-border-sm text-primary"></div>
+                                <span class="ms-2">Đang tải hồ sơ ứng tuyển...</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+
+        <!-- APPLICATION DETAIL MODAL -->
+        <div class="modal fade" id="applicationDetailModal" tabindex="-1"
+             aria-labelledby="applicationDetailTitle" aria-hidden="true">
+
+            <div class="modal-dialog modal-lg modal-dialog-scrollable">
+                <div class="modal-content">
+
+                    <div class="modal-header">
+                        <div>
+                            <h5 class="modal-title" id="applicationDetailTitle">
+                                Chi tiết hồ sơ ứng tuyển
+                            </h5>
+                            <small class="text-muted">
+                                Thông tin ứng viên và vị trí ứng tuyển
+                            </small>
+                        </div>
+
+                        <button type="button" class="btn-close"
+                                data-bs-dismiss="modal" aria-label="Đóng"></button>
+                    </div>
+
+                    <div class="modal-body">
+
+                        <div id="applicationDetailMessage"></div>
+
+                        <div class="application-info-card mb-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="application-avatar">
+                                    <i class="bi bi-person-fill"></i>
+                                </div>
+
+                                <div>
+                                    <h5 class="mb-1" id="detailCandidateName">
+                                        Ứng viên
+                                    </h5>
+
+                                    <div class="text-muted small" id="detailCandidateEmail">
+                                        Email ứng viên
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <div class="application-info-card">
+                                    <div class="application-detail-label">Vị trí ứng tuyển</div>
+                                    <div class="application-detail-value" id="detailJobTitle">-</div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="application-info-card">
+                                    <div class="application-detail-label">Công ty</div>
+                                    <div class="application-detail-value" id="detailCompanyName">-</div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="application-info-card">
+                                    <div class="application-detail-label">Địa điểm</div>
+                                    <div class="application-detail-value" id="detailLocation">-</div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="application-info-card">
+                                    <div class="application-detail-label">Mức lương</div>
+                                    <div class="application-detail-value" id="detailSalary">-</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <h6 class="fw-bold mb-2">Thư giới thiệu</h6>
+                            <div class="application-info-card application-content"
+                                 id="detailCoverLetter">
+                                Chưa có thư giới thiệu.
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <h6 class="fw-bold mb-2">CV ứng viên</h6>
+                            <div id="detailResume">
+                                <span class="text-muted">Ứng viên chưa đính kèm CV.</span>
+                            </div>
+                        </div>
+
+                        <div class="form-divider mb-3"></div>
+
+                        <form id="applicationStatusForm">
+                            <input type="hidden" id="detailApplicationId">
+
+                            <label for="detailApplicationStatus" class="form-label fw-semibold">
+                                Cập nhật trạng thái hồ sơ
+                            </label>
+
+                            <div class="d-flex flex-wrap gap-2">
+                                <select class="form-select application-status-select"
+                                        id="detailApplicationStatus" required>
+                                    <option value="Submitted">Đã nộp</option>
+                                    <option value="Reviewing">Đang xem xét</option>
+                                    <option value="Shortlisted">Tiềm năng</option>
+                                    <option value="Rejected">Từ chối</option>
+                                    <option value="Hired">Đã tuyển</option>
+                                </select>
+
+                                <button type="submit" class="btn btn-primary"
+                                        id="updateApplicationStatusBtn">
+                                    <i class="bi bi-save"></i>
+                                    Lưu trạng thái
+                                </button>
+                            </div>
+                        </form>
+
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary"
+                                data-bs-dismiss="modal">
+                            Đóng
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
 
 
         <!-- FOOTER -->
@@ -456,6 +682,7 @@
     </main>
 
 
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="js/employer.js"></script>
 
 </body>

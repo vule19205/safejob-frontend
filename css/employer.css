@@ -828,3 +828,318 @@ textarea.form-control {
         width: 100%;
     }
 }
+
+/* ==============================
+   QUẢN LÝ ỨNG VIÊN
+============================== */
+
+.application-section {
+    margin-top: 25px;
+}
+
+.application-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.application-header h2 {
+    color: #142b4a;
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.application-header p {
+    color: #718096;
+    margin: 0;
+    font-size: 14px;
+}
+
+.application-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.application-toolbar .form-select {
+    min-width: 190px;
+    max-width: 240px;
+    border: 1px solid #dbe4f0;
+    border-radius: 9px;
+    padding: 10px 13px;
+    color: #334155;
+    font-size: 14px;
+    box-shadow: none;
+}
+
+.application-toolbar .form-select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.application-total {
+    background: #eff6ff;
+    color: #2563eb;
+    padding: 9px 15px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.application-table-wrapper {
+    background: #ffffff;
+    border: 1px solid #e5edf6;
+    border-radius: 14px;
+    overflow-x: auto;
+    box-shadow: 0 4px 15px rgba(15, 23, 42, 0.035);
+}
+
+.application-table {
+    width: 100%;
+    min-width: 750px;
+    border-collapse: collapse;
+    margin: 0;
+}
+
+.application-table thead {
+    background: #f8fafc;
+}
+
+.application-table th {
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    padding: 16px;
+    border-bottom: 1px solid #e8eef5;
+    white-space: nowrap;
+}
+
+.application-table td {
+    color: #475569;
+    font-size: 14px;
+    padding: 16px;
+    border-bottom: 1px solid #edf2f7;
+    vertical-align: middle;
+}
+
+.application-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.application-table tbody tr:hover {
+    background: #f8fbff;
+}
+
+.application-candidate {
+    color: #142b4a;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.application-email {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.application-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.application-status.submitted {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.application-status.reviewing {
+    background: #fff7ed;
+    color: #ea580c;
+}
+
+.application-status.shortlisted {
+    background: #f0fdf4;
+    color: #16a34a;
+}
+
+.application-status.rejected {
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+.application-status.hired {
+    background: #ecfdf5;
+    color: #047857;
+}
+
+.application-action-btn {
+    border: 1px solid #dbeafe;
+    background: #eff6ff;
+    color: #2563eb;
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.application-action-btn:hover {
+    background: #2563eb;
+    color: #ffffff;
+    border-color: #2563eb;
+}
+
+/* ==============================
+   CHI TIẾT ỨNG VIÊN
+============================== */
+
+.application-modal .modal-content {
+    border: none;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 15px 45px rgba(15, 23, 42, 0.15);
+}
+
+.application-modal .modal-header {
+    background: #f8fbff;
+    border-bottom: 1px solid #e8eef5;
+    padding: 20px 24px;
+}
+
+.application-modal .modal-title {
+    color: #142b4a;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.application-modal .modal-body {
+    padding: 24px;
+}
+
+.application-detail-card {
+    background: #f8fafc;
+    border: 1px solid #e8eef5;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 18px;
+}
+
+.application-detail-card h6 {
+    color: #142b4a;
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 15px;
+}
+
+.application-detail-item {
+    margin-bottom: 13px;
+}
+
+.application-detail-item:last-child {
+    margin-bottom: 0;
+}
+
+.application-detail-label {
+    display: block;
+    color: #94a3b8;
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.application-detail-value {
+    color: #334155;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.application-resume-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #2563eb;
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.application-resume-link:hover {
+    color: #1d4ed8;
+    text-decoration: underline;
+}
+
+.application-modal .form-label {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.application-modal .form-select {
+    border: 1px solid #dbe4f0;
+    border-radius: 9px;
+    padding: 11px 13px;
+    box-shadow: none;
+}
+
+.application-modal .form-select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.application-modal .modal-footer {
+    border-top: 1px solid #e8eef5;
+    padding: 16px 24px;
+}
+
+/* ==============================
+   RESPONSIVE
+============================== */
+
+@media (max-width: 768px) {
+    .application-header {
+        align-items: flex-start;
+    }
+
+    .application-header h2 {
+        font-size: 21px;
+    }
+
+    .application-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .application-toolbar .form-select {
+        width: 100%;
+        max-width: none;
+    }
+
+    .application-total {
+        width: fit-content;
+    }
+
+    .application-modal .modal-body {
+        padding: 16px;
+    }
+
+    .application-modal .modal-header {
+        padding: 16px;
+    }
+
+    .application-modal .modal-footer {
+        padding: 14px 16px;
+    }
+}
+
